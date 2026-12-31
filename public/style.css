@@ -89,6 +89,8 @@ body:not([data-phase=intro], [data-phase=done]) #lang-name { display: none; }
 .bubble::before, .bubble::after { content: ""; position: absolute; background: #e8f1ff; border: 3px solid #0d2c4a; }
 .bubble::before { width: 14px; height: 14px; right: 18px; bottom: -8px; } .bubble::after { width: 10px; height: 10px; right: 10px; bottom: -19px; }
 .bubble span { animation: word-in .35s; }
+.shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .5s; background: radial-gradient(ellipse 66% 78% at 50% 40%, #01030a14 0%, #01030a40 32%, #01030aa6 58%, #01030aeb 82%, #000 100%); }
+body:not([data-phase=intro]) .handle { display: none; }
 .handle { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; font-size: 20px; line-height: 1; white-space: nowrap; opacity: .4; text-shadow: 0 2px 0 #0008; transition: color .3s; will-change: transform; }
 body:not([data-phase=intro], [data-phase=done]) .bubble { display: none; }
 .help-panel { position: fixed; right: 18px; bottom: 18px; z-index: 23; width: min(370px, calc(100% - 24px)); height: min(500px, calc(100% - 90px)); display: flex; flex-direction: column; background: #0b1526; border: 3px solid var(--pink); box-shadow: 0 0 30px #000a; }

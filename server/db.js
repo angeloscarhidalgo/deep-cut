@@ -4,6 +4,7 @@ import { LANGUAGES } from '../data/languages.js';
 import { geoPrompts } from '../data/geo.js';
 import { SOURCES, REGION_PROMPTS, REGIONAL_ALIASES, DOMINICAN_WORDS } from '../data/caribbean.js';
 
+import { widen } from '../data/more-answers.js';
 import { LOCAL_TEXT } from '../data/local-words.js';
 import { normalize } from '../core/match.js';
 
@@ -22,7 +23,7 @@ export async function allPrompts() {
   const out = [];
   for (const lang of Object.keys(LANGUAGES)) {
     for (const p of general[lang] || []) {
-      out.push({ lang, concept: p.concept, text: p.text, regions: [], answers: p.answers.map(f => ({ key: f[0], regions: [],
+      out.push({ lang, concept: p.concept, text: p.text, regions: [], answers: widen(lang, p.concept, p.answers, w => normalize(w, lang)).map(f => ({ key: f[0], regions: [],
         forms: f.map(text => ({ text, regions: [], origin: 'seed', confidence: 'medium' })) })) });
     }
     for (const p of geoPrompts(lang)) {

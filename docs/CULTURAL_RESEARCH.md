@@ -12,6 +12,8 @@
 | Regional words and expressions | English Wiktionary regional categories, edited by volunteers | Medium |
 | Words Dominicans submitted to AsíHablamos | Not in play. They wait in `/admin` for a Dominican reviewer | Unconfirmed |
 | Help chat text, 15 languages | AI-drafted | Needs native review |
+| Fuller lists for general questions, English and Spanish (`data/more-answers.js`) | Written by AI, compared with Wiktionary's topic lists | Medium, needs review |
+| Territories and UK nations in country questions | Accepted on purpose: people reasonably name Puerto Rico or England | High |
 | Interface text and prompt wording outside English/Spanish | AI-drafted | Needs native review |
 
 Sources and links are in `data/caribbean.js`.

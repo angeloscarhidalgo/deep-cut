@@ -4,7 +4,7 @@ export const easeInOut = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 export const easeOut = t => 1 - (1 - t) ** 3;
 const mix=(a,b,t)=>a+(b-a)*t;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const stops=[[0,[29,85,128]],[150,[18,58,94]],[350,[11,21,38]],[800,[8,16,32]],[1400,[5,10,20]],[2600,[3,7,15]],[5200,[2,5,11]]];
+const stops=[[0,[29,85,128]],[150,[18,58,94]],[350,[21,66,108]],[800,[21,64,108]],[1400,[20,60,104]],[2600,[18,54,96]],[5200,[16,47,86]]];
 function colorAt(depth){let i=stops.findIndex(([d])=>d>depth);if(i<0)return stops.at(-1)[1];if(!i)return stops[0][1];const[a,c]=stops[i-1],[b,k]=stops[i];return c.map((n,j)=>Math.round(mix(n,k[j],(depth-a)/(b-a))));}
 const landmarks=[];
 function seed(n){const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v);}
@@ -33,7 +33,7 @@ export class Ocean {
     for(const[a,b,w,h]of[[0,-5,2,3],[1,-6,3,5],[3,-4,23,3],[4,-1,20,1],[5,0,18,1],[23,-5,4,2],[26,-7,4,1],[25,-6,3,2],[10,-10,10,1],[11,-9,2,5],[17,-9,2,5],[14,-20,1,11]])c.fillRect(a,b,w,h);
     c.fillStyle='#ff5682';for(const[a,b,w,h]of[[9,-17,5,3],[10,-19,4,2],[8,-16,6,2],[7,-15,3,1]])c.fillRect(a,b,w,h);c.fillStyle='#e6386a';c.fillRect(8,-15,6,1);
     c.fillStyle='#9cc9d8';c.fillRect(13,-9,1,3);c.fillRect(16,-9,1,3);c.restore();}
-  fish(x,y,s,dir=1,glow=false){const c=this.ctx;c.save();c.translate(x,y);c.scale(dir*s,s);c.fillStyle=glow?'#0b515e':'#031522';c.beginPath();c.ellipse(0,0,8,3.5,0,0,Math.PI*2);c.fill();c.beginPath();c.moveTo(-7,0);c.lineTo(-14,-4);c.lineTo(-14,4);c.closePath();c.fill();if(glow){c.fillStyle='#52cdd6';c.fillRect(4,-1,1,1);}c.restore();}
+  fish(x,y,s,dir=1,glow=false){const c=this.ctx;c.save();c.translate(x,y);c.scale(dir*s,s);c.fillStyle=glow?'#1f8f9c':'#031522';c.beginPath();c.ellipse(0,0,8,3.5,0,0,Math.PI*2);c.fill();c.beginPath();c.moveTo(-7,0);c.lineTo(-14,-4);c.lineTo(-14,4);c.closePath();c.fill();if(glow){c.fillStyle='#c8fbff';c.fillRect(3,-1,2,2);}c.restore();}
   bubble(x,y,r,alpha=.5){const c=this.ctx;c.strokeStyle=`rgba(173,218,238,${alpha})`;c.lineWidth=1;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();if(r>4){c.strokeStyle=`rgba(224,247,255,${alpha*.7})`;c.beginPath();c.arc(x-1,y-1,r-2,Math.PI,Math.PI*1.5);c.stroke();}}
   draw(){
     if(!this.ctx)return;const c=this.ctx,w=this.w,h=this.h,t=this.time,l=this.layout(),sea=l.height/2-this.cameraDepth*2,worldY=d=>l.height/2+(d-this.cameraDepth)*2;
@@ -47,7 +47,7 @@ export class Ocean {
     if(sea>-10&&sea<h+10){c.fillStyle='#1d5580';c.beginPath();c.moveTo(0,sea+8);for(let x=0;x<=w+12;x+=12)c.lineTo(x,sea+Math.sin(x*.011+t*.7)*3+Math.sin(x*.024-t*.3)*2);c.lineTo(w,sea+14);c.lineTo(0,sea+14);c.fill();}
     this.scenery.draw(c,w,h,worldY);
     for(let i=0;i<(this.lowPower?65:220);i++){const x=seed(i+91)*w,yy=((seed(i+331)*h+t*(1+seed(i)*4)+this.cameraDepth*.35)%h+h)%h;if(yy<sea)continue;c.fillStyle=`rgba(190,224,248,${.08+seed(i+2)*.26})`;c.fillRect(x,yy,seed(i+20)>.8?2:1,seed(i+20)>.8?2:1);}
-    for(let i=0;i<(l.mobile?14:26);i++){const d=i<(l.mobile?5:10)?75+seed(i+7)*45:this.cameraDepth+(seed(i+7)-.5)*400,yy=worldY(d);if(yy<sea+20||yy<-20||yy>h+20)continue;const direction=i%2?1:-1,x=((seed(i+32)*w+t*(4+seed(i+40)*13)*direction)%(w+60)+w+60)%(w+60)-30;this.fish(x,yy,.6+seed(i+9)*.8,direction,this.cameraDepth>600&&i%7===0);}
+    for(let i=0;i<(l.mobile?14:26);i++){const d=i<(l.mobile?5:10)?75+seed(i+7)*45:this.cameraDepth+(seed(i+7)-.5)*400,yy=worldY(d);if(yy<sea+20||yy<-20||yy>h+20)continue;const direction=i%2?1:-1,x=((seed(i+32)*w+t*(4+seed(i+40)*13)*direction)%(w+60)+w+60)%(w+60)-30;this.fish(x,yy,.6+seed(i+9)*.8,direction,this.cameraDepth>500&&i%2===0);}
     this.seaLife(worldY,l);
     if(this.cameraDepth>3200){const floorY=worldY(7000);c.fillStyle='#09192b';c.beginPath();c.moveTo(0,floorY);for(let x=0;x<=w+20;x+=12)c.lineTo(x,floorY+Math.sin(x*.014)*30+Math.sin(x*.045)*9);c.lineTo(w,h);c.lineTo(0,h);c.fill();}
     const rulerX=w-l.rail-14;c.lineWidth=1.5;c.strokeStyle='#7d93b88c';c.fillStyle='#7d93b8e6';c.font='13px VT323, monospace';c.textAlign='right';c.beginPath();c.moveTo(rulerX,Math.max(0,sea));c.lineTo(rulerX,l.height);c.stroke();

@@ -9,8 +9,15 @@ export const CONTINENTS = {
   americas: S('AG AR BS BB BZ BO BR CA CL CO CR CU DM DO EC SV GD GT GY HT HN JM MX NI PA PY PE KN LC VC SR TT US UY VE'),
   oceania: S('AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU'),
 };
+// Not independent states, but people reasonably name them. Accepted without changing the question.
+const TERRITORIES = {
+  africa: S('EH RE YT'), europe: S('FO GI JE GG IM AX'), asia: S('HK MO'), oceania: S('GU PF NC CK NU AS MP WF TK'),
+  americas: S('PR GL AW CW SX BM KY VI VG AI MS TC GP MQ GF MF BL PM FK'),
+};
+const ISLAND_TERRITORIES = S('PR GL AW CW BM KY VI VG AI MS TC GP MQ GU PF NC CK NU AS MP FO JE GG IM RE YT FK');
+const UK = { en: ['England', 'Scotland', 'Wales', 'Northern Ireland'], es: ['Inglaterra', 'Escocia', 'Gales', 'Irlanda del Norte'] };
 const ISLANDS = S('AG BH BS BB BN CV KM CU CY DM DO FJ GB GD HT IS ID IE JM JP KI LK MG MV MT MH MU FM NR NZ PW PG PH KN LC VC WS ST SC SG SB TW TL TO TT TV VU');
-export const LANG_CODES = S('en es fr de pt it ja ko zh ar hi nl ru tr bn ur pa ta te mr gu fa he sw am yo ig ha zu xh so pl cs sk hu ro bg el sv no da fi is ga cy eu ca gl uk sr hr sl lt lv et ka hy az kk uz mn th vi lo km my id ms tl ne si qu gn ht mt sq la eo');
+export const LANG_CODES = S('en es fr de pt it ja ko zh ar hi nl ru tr bn ur pa ta te mr gu fa he sw am yo ig ha zu xh so pl cs sk hu ro bg el sv no da fi is ga cy eu ca gl uk sr hr sl lt lv et ka hy az kk uz mn th vi lo km my id ms tl ne si qu gn ht mt sq la eo jv su ceb ilo ku ps sd ug tg tk bo dz as or pa sa kok sat mai bho doi ks mni nv chr ay nah arn iu kl mi sm to fj haw ty rap br kw gv gd co sc fur oc ast an wa lb fy li nds gsw yi rm se fo ba tt cv ce os ab av udm lad rw rn ny sn st tn ts ss ve nr nso lg ln kg lu ff wo bm ee ak tw om ti aa wal kab zgh dv pap srn vo ia grc ang cop syr akk egy sux tok yue wuu nan hak bem sg mos dyu men tem kri pcm');
 const W = { // wording drafted by AI, awaiting native review
   en: ['Name a country in Africa.', 'Name a country in Europe.', 'Name a country in Asia.', 'Name a country in the Americas.', 'Name a country in Oceania.', 'Name a language.'],
   es: ['Di un país de África.', 'Di un país de Europa.', 'Di un país de Asia.', 'Di un país de América.', 'Di un país de Oceanía.', 'Di un idioma.'],
@@ -49,13 +56,13 @@ export function geoPrompts(lang) {
   // A short name shared by two countries (Congo) is correct for both; the first one keeps it.
   const dedupe = answers => {
     const full = new Map(answers.map(a => [normalize(a.forms[0], lang), a.key])), used = new Map(full);
-    return answers.map(a => ({ ...a, forms: a.forms.filter(f => { const k = normalize(f, lang); if (!used.has(k)) used.set(k, a.key); return used.get(k) === a.key; }) }));
+    return answers.map(a => ({ ...a, forms: a.forms.filter(f => { const k = normalize(f, lang); if (!used.has(k)) used.set(k, a.key); return used.get(k) === a.key; }) })).filter(a => a.forms.length);
   };
   const country = c => [...new Set([...names('region', c), ...(EXTRA[lang]?.[c] || [])])];
   const keys = Object.keys(CONTINENTS);
   return [
-    ...keys.map((k, i) => ({ concept: 'geo_' + k, text: W[lang][i], answers: CONTINENTS[k].map(c => ({ key: c, forms: country(c) })) })),
-    { concept: 'geo_island', text: ISLAND_TEXT[lang], answers: ISLANDS.map(c => ({ key: c, forms: country(c) })) },
-    { concept: 'language', text: W[lang][5], answers: LANG_CODES.map(c => ({ key: c, forms: names('language', c) })) },
+    ...keys.map((k, i) => ({ concept: 'geo_' + k, text: W[lang][i], answers: [...CONTINENTS[k], ...TERRITORIES[k]].map(c => ({ key: c, forms: country(c) })).concat(k === 'europe' ? (UK[lang] || []).map(n => ({ key: n, forms: [n] })) : []) })),
+    { concept: 'geo_island', text: ISLAND_TEXT[lang], answers: [...ISLANDS, ...ISLAND_TERRITORIES].map(c => ({ key: c, forms: country(c) })) },
+    { concept: 'language', text: W[lang][5], answers: [...new Set(LANG_CODES)].map(c => ({ key: c, forms: names('language', c) })) },
   ].map(p => ({ ...p, answers: dedupe(p.answers.filter(a => a.forms.length)) }));
 }

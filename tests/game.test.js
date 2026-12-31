@@ -204,3 +204,10 @@ test('the help chat understands requests written in other languages', () => {
   is('asdfgh', 'en', { do: 'topic', topic: 'none' }); is('chinese', 'en', { do: 'choose' }); is('change language', 'en', { do: 'choose' });
   assert.equal(ask('¿cómo se juega?', 'en').reply, 'es', 'answers in the language of the question');
 });
+test('everyday answers people really type are accepted', async () => {
+  const EN = { lang: 'en', mode: 'language', regions: [], primary: null };
+  for (const [p, words] of Object.entries({ 'en.fruit': ['dragon fruit', 'raspberry', 'lime', 'avocado', 'grapefruit', 'berry'], 'en.geo_americas': ['puerto rico', 'greenland', 'usa'], 'en.geo_europe': ['england', 'scotland'], 'en.instrument': ['drum set', 'recorder', 'bongos'],
+    'en.dog': ['cocker spaniel', 'french bulldog', 'wiener dog'], 'en.bone': ['shin bone', 'ankle bone', 'thigh bone'], 'en.element': ['chromium', 'radium'], 'en.ball_sport': ['field hockey', 'snooker'], 'es.fruit': ['limoncillo', 'chinola', 'guineo', 'cajuil', 'toronja'], 'es.instrument': ['tambora', 'güira'], 'es.dog': ['viralata'], 'es.ball_sport': ['vitilla'] }))
+    for (const w of words) assert.equal((await (await at(p, { ...EN, lang: p.slice(0, 2) })).say(w)).status, 'accepted', `${p}: ${w}`);
+  for (const w of ['popsicle', 'carrot']) assert.notEqual((await (await at('en.fruit', EN)).say(w)).status, 'accepted', w);
+});

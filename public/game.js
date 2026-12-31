@@ -35,7 +35,11 @@ const poolText = s => t('pool', { pool: s.pool || t('language') });
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
 const sameWord = (a, b) => a.toLowerCase() === b.toLowerCase();
 
+// The better the answer, the darker the water: from barely dimmed (Plankton) to nearly black at the edges (Abyss).
+const darken = score => { $('shade').style.opacity = score ? (.98 * (score / 100) ** 1.4).toFixed(3) : 0; };
 function phase(name) {
+  // Between questions the dark lifts, but keeps a little of how deep the whole dive has gone.
+  if (name === 'preview') darken(state.total / state.size * .8); else if (name === 'intro' || name === 'done') darken(0);
   document.body.dataset.phase = name; scene.setPhase(name);
   $('intro').hidden = name !== 'intro';
   $('prompt-card').hidden = !['preview', 'answering'].includes(name);
@@ -249,7 +253,7 @@ async function plunge(result, before) {
       const sway = reduced ? 0 : Math.sin(p * 16) * (1 - p) * 16;
       $('falling').style.left = `calc(50% + ${sway}px)`; $('falling').style.top = `${scene.layout().height / 2 - 60}px`;
       for (const line of $('ladder').children) if (!line.classList.contains('active') && e * result.score >= line.dataset.score - .5) { line.classList.add('active'); sound.event('tier'); }
-      hud(before + result.score * e);
+      hud(before + result.score * e); darken(Math.max(before / state.size * .8, result.score * e));
       if (p < 1) requestAnimationFrame(frame); else done();
     };
     requestAnimationFrame(frame);
@@ -298,3 +302,12 @@ $('answer-form').addEventListener('submit', e => { e.preventDefault(); if ($('an
 $('btn-next').addEventListener('click', () => run(async () => { if (state.finished) return finish(); state = await api('next', { session: state.session }); sound.event('begin'); showPrompt(); }));
 $('btn-share').addEventListener('click', share);
 applyLanguage(); phase('intro');
+
+// On your own computer only: localhost:3060/?preview=abyss shows a landing without playing or scoring.
+const sample = new URLSearchParams(location.search).get('preview');
+if (TIERS[sample] && location.hostname === 'localhost') {
+  const result = { tier: sample, score: TIERS[sample][0], raw: 'PREVIEW', answer: 'PREVIEW', provisional: true, sample: 0 };
+  state = { idx: 0, size: 7, total: result.score, results: [result], minPlayers: 30, finished: true };
+  $('btn-next').addEventListener('click', e => { e.stopImmediatePropagation(); location.href = location.pathname; }, true);
+  setTimeout(() => plunge(result, 0).then(() => land(result, 0)), 600);
+}
