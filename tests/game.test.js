@@ -8,7 +8,7 @@ import { languageFinder } from '../public/find-language.js';
 import { rarity, MIN_PLAYERS } from '../core/rarity.js';
 import { makeScope, pickDaily } from '../core/scope.js';
 import { LANGUAGES } from '../data/languages.js';
-import { openDb, allPrompts } from '../server/db.js';
+import { openDb, allPrompts, ESTIMATES } from '../server/db.js';
 import { createGame, ROUND_MS, PREVIEW_MS } from '../server/game.js';
 import { createServer } from '../server/index.js';
 
@@ -59,6 +59,25 @@ test('rarity is flat until enough players, then follows real counts', () => {
   assert.equal(rarity(1, 29).provisional, true); assert.equal(rarity(1, 30).provisional, false);
   assert.deepEqual([rarity(300, 1000), rarity(130, 1000), rarity(60, 1000), rarity(25, 1000), rarity(3, 1000)].map(r => r.tier), ['plankton', 'schooler', 'rare', 'deepcut', 'abyss']);
   assert.notEqual(rarity(1, 30).tier, 'abyss', 'a small pool cannot prove extreme rarity');
+});
+test('until enough people play, an estimate stands in and says so', async () => {
+  assert.deepEqual([rarity(1, 5, 'deepcut').score, rarity(1, 5, 'deepcut').estimated, rarity(1, 5).estimated], [85, true, false]);
+  assert.equal(rarity(300, 1000, 'abyss').tier, 'plankton', 'real answers replace the estimate'); assert.equal(rarity(300, 1000, 'abyss').estimated, false);
+  const EN = { lang: 'en', mode: 'language' };
+  for (const [prompt, text, tier] of [['ball_sport', '360 ball', 'deepcut'], ['ball_sport', 'yak ball', 'deepcut'], ['ball_sport', 'soccer', 'plankton'], ['geo_americas', 'suriname', 'rare'],
+    ['geo_europe', 'spain', 'plankton'], ['fruit', 'pear', 'rare'], ['dog', 'komondor', 'rare']]) {
+    const r = (await (await at(`en.${prompt}`, EN)).say(text)).state?.results[0];
+    assert.deepEqual([r?.tier, r?.estimated], [tier, true], text);
+  }
+});
+test('every estimate belongs to an accepted answer', async () => {
+  const ids = new Set((await allPrompts()).flatMap(p => p.answers.map(a => `${p.lang}.${p.concept}.${a.key}`)));
+  assert.deepEqual([...ESTIMATES.keys()].filter(id => !ids.has(id)), []);
+});
+test('a typo close to two answers suggests the better-known one', () => {
+  const f = [{ answerId: 'a', text: 'mango', regions: [], level: 0 }, { answerId: 'b', text: 'mungo', regions: [], level: 4 }];
+  assert.equal(matchAnswer('mxngo', f).answerId, 'a');
+  assert.equal(matchAnswer('poodel', forms(['p', 'poodle'])).answerId, 'p', 'swapped letters are one slip');
 });
 test('scopes and daily sets are deterministic and region-safe', () => {
   const all = LANGUAGES.es.regions;

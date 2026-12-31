@@ -30,6 +30,8 @@ Docs: [feature status](docs/FEATURE_STATUS.md), [scoring](docs/REGIONAL_SCORING.
 
 - Code: MIT (`LICENSE`).
 - `public/ocean/` and the sprites in `public/assets/`: adapted from OpenKrillion, MIT (`public/ocean/LICENSE`).
+- `data/wide-answers.json`: Wikidata (CC0) and names from Topend Sports. `data/familiarity.json`: derived from wordfreq (Robyn Speer, CC BY-SA 4.0)
+  and Wikimedia pageviews (CC0), shared under CC BY-SA 4.0.
 - VT323 font: SIL Open Font License (`public/assets/VT323-LICENSE.txt`).
 - `data/local-words.json`: built from English Wiktionary's regional categories, CC BY-SA 4.0. Changes: filtered and
   regrouped by country with `scripts/build-local-words.js`. This file stays under CC BY-SA 4.0.

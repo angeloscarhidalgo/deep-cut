@@ -10,6 +10,10 @@ import { normalize } from '../core/match.js';
 
 const read = p => readFile(new URL(p, import.meta.url), 'utf8');
 
+/** Estimated tier per answer id, used until enough people have played. */
+export const ESTIMATES = new Map(Object.entries(JSON.parse(await read('../data/familiarity.json')))
+  .flatMap(([pid, tiers]) => Object.entries(tiers).flatMap(([tier, keys]) => keys.map(k => [`${pid}.${k}`, tier]))));
+
 export async function openDb(dir) {
   if (dir) await mkdir(dir, { recursive: true });
   const db = new PGlite(dir || undefined);
@@ -20,7 +24,7 @@ export async function openDb(dir) {
 
 export async function allPrompts() {
   const general = JSON.parse(await read('../data/general.json'));
-  const out = [];
+  const wide = JSON.parse(await read('../data/wide-answers.json')), out = [];
   for (const lang of Object.keys(LANGUAGES)) {
     for (const p of general[lang] || []) {
       out.push({ lang, concept: p.concept, text: p.text, regions: [], answers: widen(lang, p.concept, p.answers, w => normalize(w, lang)).map(f => ({ key: f[0], regions: [],
@@ -29,6 +33,14 @@ export async function allPrompts() {
     for (const p of geoPrompts(lang)) {
       out.push({ lang, ...p, regions: [], answers: p.answers.map(a => ({ key: a.key, regions: [],
         forms: a.forms.map(text => ({ text, regions: [], origin: 'cldr', confidence: 'high' })) })) });
+    }
+  }
+  // Rows are [answer, 0 Wikidata | 1 Topend Sports, name, name…]; a known answer gains names, the rest are new.
+  for (const [pid, list] of Object.entries(wide)) {
+    const p = out.find(x => `${x.lang}.${x.concept}` === pid), byKey = new Map(p.answers.map(a => [a.key, a]));
+    for (const [key, from, ...names] of list) {
+      if (!byKey.has(key)) { const a = { key, regions: [], forms: [] }; byKey.set(key, a); p.answers.push(a); }
+      byKey.get(key).forms.push(...names.map(text => ({ text, regions: [], source: from ? 'topend' : 'wikidata', origin: 'source', confidence: from ? 'low' : 'medium' })));
     }
   }
   for (const p of REGION_PROMPTS) out.push({ ...p, answers: p.answers.map(a => ({ key: a.forms[0].text, regions: a.regions,
@@ -72,6 +84,7 @@ async function seed(db) {
       }
     }
     for (const [id, [title, url]] of Object.entries(SOURCES)) await q('INSERT INTO sources VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [id, title, url]);
+    const listed = [];
     const answers = [], answerRegions = [], forms = [];
     for (const p of prompts) {
       const pid = `${p.lang}.${p.concept}`;
@@ -81,6 +94,7 @@ async function seed(db) {
         const id = `${pid}.${a.key}`;
         answers.push({ id, prompt_id: pid, canonical: a.forms[0].text });
         for (const region of a.regions) answerRegions.push({ answer_id: id, region });
+        for (const f of a.forms) if (!f.regions.length) listed.push({ prompt_id: pid, norm: normalize(f.text, p.lang) });
         for (const f of a.forms) forms.push({ answer_id: id, text: f.text, regions: f.regions, source_id: f.source || null, origin: f.origin, confidence: f.confidence });
       }
     }
@@ -89,6 +103,9 @@ async function seed(db) {
     await q(`INSERT INTO answer_forms(answer_id,text,regions,source_id,origin,confidence,review_status)
       SELECT answer_id,text,ARRAY(SELECT jsonb_array_elements_text(regions)),source_id,origin,confidence,'unreviewed'
       FROM jsonb_to_recordset($1::jsonb) AS x(answer_id text, text text, regions jsonb, source_id text, origin text, confidence text) ON CONFLICT DO NOTHING`, [JSON.stringify(forms)]);
+    // Guesses that waited for review and are now in a sourced list no longer need a decision.
+    await q(`UPDATE review_queue SET status='approved', decided_note='Added from a sourced list', decided_at=now() FROM jsonb_to_recordset($1::jsonb) AS x(prompt_id text, norm text)
+      WHERE review_queue.status='pending' AND review_queue.prompt_id=x.prompt_id AND review_queue.norm=x.norm`, [JSON.stringify(listed)]);
     // Words Dominicans submitted to AsíHablamos that nothing else confirms: a person decides, not the game.
     const pending = JSON.parse(await read('../data/review-seed.json'));
     for (const { prompt, region, words } of pending) await q(`INSERT INTO review_queue(prompt_id,norm,raw,scope_key,player_regions,players)

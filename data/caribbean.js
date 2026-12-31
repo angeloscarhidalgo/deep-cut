@@ -6,6 +6,8 @@ export const SOURCES = {
   esdom: ['Gastronomía de la República Dominicana (Wikipedia)', 'https://es.wikipedia.org/wiki/Gastronom%C3%ADa_de_la_Rep%C3%BAblica_Dominicana'],
   dcook: ['Dominican street food (Dominican Cooking)', 'https://www.dominicancooking.com/dominican-street-food'],
   yaroa: ['Yaroa (Wikipedia)', 'https://en.wikipedia.org/wiki/Yaroa'],
+  wikidata: ['Wikidata', 'https://www.wikidata.org/'],
+  topend: ['Topend Sports: newly created sports', 'https://www.topendsports.com/sport/new/list.htm'],
   wdsp: ['Dominican Spanish (Wikipedia)', 'https://en.wikipedia.org/wiki/Dominican_Spanish'],
   memoria: ['Memorias de un muerto de hambre en la era de Balaguer (blog, 2010)', 'https://desdelarepublicadominicana.blogspot.com/2010/01/memorias-de-un-muerto-de-hambre-en-la_19.html'],
   duarte101: ['Dulces recuerdos, with reader comments (Duarte 101, 2009)', 'https://duarte101.com/dulces-recuerdos/'],

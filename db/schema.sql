@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS answer_votes (
 CREATE INDEX IF NOT EXISTS votes_regions ON answer_votes USING gin (player_regions);
 
 ALTER TABLE session_results ADD COLUMN IF NOT EXISTS tier text;
+-- True when the tier came from familiarity data because too few people had played.
+ALTER TABLE session_results ADD COLUMN IF NOT EXISTS estimated boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS review_queue (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, prompt_id text NOT NULL REFERENCES prompts, norm text NOT NULL, raw text NOT NULL,

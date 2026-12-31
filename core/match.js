@@ -31,11 +31,12 @@ export function singular(s, lang = 'en') {
 }
 
 export function distance(a, b) {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i), above = row;
   for (let i = 1; i <= a.length; i++) {
     const next = [i];
-    for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    row = next;
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? above[j - 2] + 1 : Infinity); // two letters swapped
+    above = row; row = next;
   }
   return row[b.length];
 }
@@ -51,20 +52,26 @@ export function matchAnswer(input, forms, { lang = 'en', scope = [], known = new
   if (!key) return null;
   const local = f => f.regions.some(r => scope.includes(r)) ? 0 : f.regions.length ? 2 : 1;
   const prefer = list => list.sort((x, y) => local(x) - local(y))[0];
-  const keyed = forms.map(f => ({ ...f, key: normalize(f.text, lang) }));
+  const keyed = forms.map(f => ({ ...f, key: f.key ?? normalize(f.text, lang) }));
 
   const exact = keyed.filter(f => f.key === key);
   if (exact.length) return { ...prefer(exact), kind: 'exact' };
   const sKey = singular(key, lang);
   const plural = keyed.filter(f => singular(f.key, lang) === sKey);
   if (plural.length) return { ...prefer(plural), kind: 'plural' };
+  // "yak ball" and "yakball", "360 ball" and "360ball".
+  const solid = s => s.replace(/ /g, ''), joined = keyed.filter(f => solid(singular(f.key, lang)) === solid(sKey));
+  if (new Set(joined.map(f => f.answerId)).size === 1) return { ...prefer(joined), kind: 'plural' };
   if (known.has(key)) return null;
 
   const near = keyed.map(f => ({ ...f, d: distance(sKey, singular(f.key, lang)) }))
     .filter(f => f.d <= (Math.min(f.key.length, key.length) >= 8 ? 2 : Math.min(f.key.length, key.length) >= 5 ? 1 : 0));
   if (!near.length) return null;
   const min = Math.min(...near.map(f => f.d));
-  const best = near.filter(f => f.d === min);
+  let best = near.filter(f => f.d === min);
+  // Equally close: a far better-known answer is the likelier meaning (the player still confirms it).
+  const levels = best.map(f => f.level ?? -1);
+  if (!levels.includes(-1)) best = best.filter(f => f.level === Math.min(...levels));
   // Two different answers equally close: refuse to guess.
   if (new Set(best.map(f => f.answerId)).size > 1) return null;
   return { ...prefer(best), kind: 'typo' };

@@ -277,7 +277,7 @@ function land(result, before) {
   }
   $('btn-next').textContent = state.finished ? `${t('surface')} ▲` : `${t('descend')} ▼`; $('btn-next').focus();
 }
-const evidence = r => r.provisional ? t('provisional', { n: num(r.sample), needed: num(state.minPlayers) })
+const evidence = r => r.provisional ? t(r.estimated ? 'estimated' : 'provisional', { n: num(r.sample), needed: num(state.minPlayers) })
   : t('real', { pct: num(Math.max(0.1, Math.round(r.share * 1000) / 10)), n: num(r.sample) });
 function finish() {
   music?.depth(0);
@@ -314,7 +314,7 @@ applyLanguage(); phase('intro');
 const sample = new URLSearchParams(location.search).get('preview');
 if (TIERS[sample] && location.hostname === 'localhost') {
   const from = Math.min(600, Math.max(0, Number(new URLSearchParams(location.search).get('from')) || 0)); // points already scored
-  const result = { tier: sample, score: TIERS[sample][0], raw: 'PREVIEW', answer: 'PREVIEW', provisional: true, sample: 0 };
+  const result = { tier: sample, score: TIERS[sample][0], raw: 'PREVIEW', answer: 'PREVIEW', provisional: true, estimated: true, sample: 0 };
   state = { idx: 0, size: 7, total: from + result.score, results: [result], minPlayers: 30, finished: true };
   $('btn-next').addEventListener('click', e => { e.stopImmediatePropagation(); location.href = location.pathname; }, true);
   setTimeout(() => plunge(result, from).then(() => land(result, from)), 600);

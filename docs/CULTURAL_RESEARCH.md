@@ -33,3 +33,14 @@ Gaps: regional words exist only for the regions listed in `data/local-words.json
 were left out because the pages checked did not support them. Better next sources: the *Diccionario del español dominicano*
 (Academia Dominicana de la Lengua, 2013) and native reviewers. Simplified and Traditional Chinese are not
 cross-matched, and romanised answers are not accepted.
+
+## Wider English and Spanish answer lists
+
+`data/wide-answers.json` adds names from Wikidata (CC0) for fruit, instruments, bones, dogs, elements, ball sports and
+languages, plus ball sports from Topend Sports' list of newly created sports. Obvious mistakes (clubs, products,
+prepared foods) were removed by rule and by reading most of the entries. Nobody has checked every entry, so some wrong or duplicate names
+remain. The newly created sports are self-submitted by their inventors and carry low confidence.
+
+Familiarity data: [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer; data CC BY-SA 4.0) and Wikimedia
+pageview dumps (CC0). Only the resulting tiers are stored. `data/familiarity.json` is shared under CC BY-SA 4.0.
+Languages other than English and Spanish have estimates for country and language questions only.

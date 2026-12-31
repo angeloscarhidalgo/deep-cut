@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { LANGUAGES } from '../data/languages.js';
 import { normalize, matchAnswer } from '../core/match.js';
-import { rarity, MIN_PLAYERS } from '../core/rarity.js';
+import { rarity, MIN_PLAYERS, TIERS } from '../core/rarity.js';
+import { ESTIMATES } from './db.js';
 import { makeScope, pickDaily, answerFits } from '../core/scope.js';
 
 export const ROUND_MS = 25000, GRACE_MS = 2000, PREVIEW_MS = 3000, ROUND_SIZE = 7;
@@ -22,7 +23,7 @@ export function createGame(db, { now = () => Date.now() } = {}) {
   };
 
   async function view(q, s) {
-    const results = await rows(q, `SELECT r.idx, r.raw, r.score, r.provisional, r.sample, r.share, r.tier, a.canonical AS answer, p.text AS prompt, p.text_wide AS wide
+    const results = await rows(q, `SELECT r.idx, r.raw, r.score, r.provisional, r.estimated, r.sample, r.share, r.tier, a.canonical AS answer, p.text AS prompt, p.text_wide AS wide
       FROM session_results r LEFT JOIN answers a ON a.id=r.answer_id
       JOIN sessions s ON s.id=r.session_id JOIN prompts p ON p.id=s.prompt_ids[r.idx+1] WHERE r.session_id=$1 ORDER BY r.idx`, [s.id]);
     const fill = p => s.scope_regions.length ? p.text.replace('{regions}', () => regionNames(s.lang, s.scope_regions)) : p.wide || p.text;
@@ -80,7 +81,7 @@ export function createGame(db, { now = () => Date.now() } = {}) {
   async function measure(tx, s, promptId, answerId, player) {
     const pool = await one(tx, `SELECT count(*)::int AS total, count(*) FILTER (WHERE answer_id=$2)::int AS same FROM answer_votes
       WHERE prompt_id=$1 AND player_id<>$3 AND (cardinality($4::text[])=0 OR player_regions && $4::text[])`, [promptId, answerId, player, s.scope_regions]);
-    return rarity(pool.same + 1, pool.total + 1);
+    return rarity(pool.same + 1, pool.total + 1, ESTIMATES.get(answerId));
   }
 
   // Accepted wordings change only through review, so keep them in memory.
@@ -88,7 +89,8 @@ export function createGame(db, { now = () => Date.now() } = {}) {
   async function vocabulary(q, promptId, lang) {
     if (!cache.has(promptId)) cache.set(promptId, await rows(q, `SELECT f.answer_id AS "answerId", f.text, f.regions, a.canonical,
       COALESCE((SELECT array_agg(region) FROM answer_regions ar WHERE ar.answer_id=a.id), '{}') AS "answerRegions"
-      FROM answer_forms f JOIN answers a ON a.id=f.answer_id WHERE a.prompt_id=$1 AND f.review_status<>'outdated'`, [promptId]));
+      FROM answer_forms f JOIN answers a ON a.id=f.answer_id WHERE a.prompt_id=$1 AND f.review_status<>'outdated'`, [promptId])
+      .then(list => list.map(f => ({ ...f, key: normalize(f.text, lang), level: Object.keys(TIERS).indexOf(ESTIMATES.get(f.answerId)) }))));
     if (!cache.has('#' + lang)) cache.set('#' + lang, new Set((await rows(q, 'SELECT f.text FROM answer_forms f JOIN answers a ON a.id=f.answer_id JOIN prompts p ON p.id=a.prompt_id WHERE p.lang=$1', [lang])).map(w => normalize(w.text, lang))));
     return { forms: cache.get(promptId), known: cache.get('#' + lang) };
   }
@@ -119,12 +121,12 @@ export function createGame(db, { now = () => Date.now() } = {}) {
       return { status: 'unknown', remainingMs: ROUND_MS - elapsed };
     }
     if (!raw && open) throw new GameError('Type an answer first.');
-    let r = { tier: null, score: 0, provisional: false, sample: 0, share: null };
+    let r = { tier: null, score: 0, provisional: false, estimated: false, sample: 0, share: null };
     if (hit) {
       await tx.query('INSERT INTO answer_votes(prompt_id,player_id,answer_id,player_regions,raw) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [promptId, player, hit.answerId, s.player_regions, raw]);
       r = await measure(tx, s, promptId, hit.answerId, player);
     }
-    await tx.query('INSERT INTO session_results(session_id,idx,raw,answer_id,score,provisional,sample,share,tier) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [id, idx, raw || null, hit?.answerId || null, r.score, r.provisional, r.sample, r.share, r.tier]);
+    await tx.query('INSERT INTO session_results(session_id,idx,raw,answer_id,score,provisional,sample,share,tier,estimated) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)', [id, idx, raw || null, hit?.answerId || null, r.score, r.provisional, r.sample, r.share, r.tier, r.estimated]);
     const updated = await one(tx, 'UPDATE sessions SET idx=idx+1, started_at=NULL WHERE id=$1 RETURNING *', [id]);
     return { status: hit ? 'accepted' : 'timeout', state: await view(tx, updated) };
   });
