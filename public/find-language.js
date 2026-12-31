@@ -1,5 +1,5 @@
 // Finds a language from whatever someone types, in any of the game's languages: "inglés", "الإنجليزية", "quiero ingles".
-const clean = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/(^| )ال(?=\p{L}{3})/gu, '$1');
+export const clean = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/(^| )ال(?=\p{L}{3})/gu, '$1');
 const EXTRA = { 'zh-Hans': ['简体', 'mandarin'], 'zh-Hant': ['繁體', '繁体', 'cantonese', '廣東話'], es: ['castellano'], pt: ['brasileiro'], nl: ['flemish', 'vlaams'], hi: ['हिंदी'] };
 const cjk = s => /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u.test(s);
 

@@ -11,6 +11,7 @@
 | Dominican colmado sweets and street food | A memoir blog, a 2009 post with 23 reader comments, Cocina Dominicana, Color Visión | Medium; low where readers disagreed |
 | Regional words and expressions | English Wiktionary regional categories, edited by volunteers | Medium |
 | Words Dominicans submitted to AsíHablamos | Not in play. They wait in `/admin` for a Dominican reviewer | Unconfirmed |
+| Help chat text, 15 languages | AI-drafted | Needs native review |
 | Interface text and prompt wording outside English/Spanish | AI-drafted | Needs native review |
 
 Sources and links are in `data/caribbean.js`.

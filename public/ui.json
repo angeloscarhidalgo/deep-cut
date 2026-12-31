@@ -39,7 +39,17 @@
   "miss": "Nothing landed",
   "confirm": "Submit again to confirm, or edit",
   "setup": "Language and cultures",
-  "daily": "The daily dive"
+  "daily": "The daily dive",
+  "help_bubble": "Need help? Chat here",
+  "help_hello": "Hi! I’m the automatic helper. Type in your language or pick a topic.",
+  "help_done": "Done! The game is now in {language}.",
+  "help_offer": "Do you want to play in {language}?",
+  "help_how": "How to play",
+  "help_score": "How scoring works",
+  "help_culture": "Choose my culture",
+  "help_culture_a": "Press ⚙ to choose your cultures and who you compete with.",
+  "help_language": "Change language",
+  "help_fallback": "I can help with languages, rules, scoring and cultures. Pick one:"
  },
  "es": {
   "tagline": "Di algo correcto en lo que nadie más piense.",
@@ -81,7 +91,17 @@
   "miss": "No llegó nada",
   "confirm": "Envía otra vez para confirmar, o corrige",
   "setup": "Idioma y culturas",
-  "daily": "La inmersión del día"
+  "daily": "La inmersión del día",
+  "help_bubble": "¿Necesitas ayuda? Escribe aquí",
+  "help_hello": "¡Hola! Soy el ayudante automático. Escribe en tu idioma o elige un tema.",
+  "help_done": "¡Listo! El juego ahora está en {language}.",
+  "help_offer": "¿Quieres jugar en {language}?",
+  "help_how": "Cómo se juega",
+  "help_score": "Cómo funcionan los puntos",
+  "help_culture": "Elegir mi cultura",
+  "help_culture_a": "Pulsa ⚙ para elegir tus culturas y con quién compites.",
+  "help_language": "Cambiar idioma",
+  "help_fallback": "Puedo ayudarte con idiomas, reglas, puntos y culturas. Elige uno:"
  },
  "fr": {
   "tagline": "Trouve une bonne réponse à laquelle personne d’autre ne pense.",
@@ -123,7 +143,17 @@
   "miss": "Rien n’a coulé",
   "confirm": "Valide encore pour confirmer, ou corrige",
   "setup": "Langue et cultures",
-  "daily": "La plongée du jour"
+  "daily": "La plongée du jour",
+  "help_bubble": "Besoin d’aide ? Écris ici",
+  "help_hello": "Salut ! Je suis l’assistant automatique. Écris dans ta langue ou choisis un sujet.",
+  "help_done": "C’est fait ! Le jeu est maintenant en {language}.",
+  "help_offer": "Tu veux jouer en {language} ?",
+  "help_how": "Comment jouer",
+  "help_score": "Comment marchent les points",
+  "help_culture": "Choisir ma culture",
+  "help_culture_a": "Appuie sur ⚙ pour choisir tes cultures et tes adversaires.",
+  "help_language": "Changer de langue",
+  "help_fallback": "Je peux aider pour les langues, les règles, les points et les cultures. Choisis :"
  },
  "de": {
   "tagline": "Nenne etwas Richtiges, an das sonst niemand denkt.",
@@ -165,7 +195,17 @@
   "miss": "Nichts gelandet",
   "confirm": "Zum Bestätigen erneut senden oder ändern",
   "setup": "Sprache und Kulturen",
-  "daily": "Der tägliche Tauchgang"
+  "daily": "Der tägliche Tauchgang",
+  "help_bubble": "Brauchst du Hilfe? Schreib hier",
+  "help_hello": "Hallo! Ich bin der automatische Helfer. Schreib in deiner Sprache oder wähle ein Thema.",
+  "help_done": "Fertig! Das Spiel ist jetzt auf {language}.",
+  "help_offer": "Möchtest du auf {language} spielen?",
+  "help_how": "So wird gespielt",
+  "help_score": "So funktionieren die Punkte",
+  "help_culture": "Meine Kultur wählen",
+  "help_culture_a": "Drücke ⚙, um deine Kulturen und deine Gegner zu wählen.",
+  "help_language": "Sprache ändern",
+  "help_fallback": "Ich helfe bei Sprachen, Regeln, Punkten und Kulturen. Wähle etwas:"
  },
  "pt": {
   "tagline": "Diga algo correto em que ninguém mais pense.",
@@ -207,7 +247,17 @@
   "miss": "Nada afundou",
   "confirm": "Envie de novo para confirmar, ou edite",
   "setup": "Idioma e culturas",
-  "daily": "O mergulho do dia"
+  "daily": "O mergulho do dia",
+  "help_bubble": "Precisa de ajuda? Escreva aqui",
+  "help_hello": "Olá! Sou o ajudante automático. Escreva no seu idioma ou escolha um tema.",
+  "help_done": "Pronto! O jogo agora está em {language}.",
+  "help_offer": "Quer jogar em {language}?",
+  "help_how": "Como jogar",
+  "help_score": "Como funcionam os pontos",
+  "help_culture": "Escolher minha cultura",
+  "help_culture_a": "Toque em ⚙ para escolher suas culturas e com quem você compete.",
+  "help_language": "Mudar idioma",
+  "help_fallback": "Posso ajudar com idiomas, regras, pontos e culturas. Escolha:"
  },
  "it": {
   "tagline": "Di’ qualcosa di giusto a cui nessun altro pensa.",
@@ -249,7 +299,17 @@
   "miss": "Niente è affondato",
   "confirm": "Invia di nuovo per confermare, o correggi",
   "setup": "Lingua e culture",
-  "daily": "L’immersione del giorno"
+  "daily": "L’immersione del giorno",
+  "help_bubble": "Serve aiuto? Scrivi qui",
+  "help_hello": "Ciao! Sono l’assistente automatico. Scrivi nella tua lingua o scegli un argomento.",
+  "help_done": "Fatto! Ora il gioco è in {language}.",
+  "help_offer": "Vuoi giocare in {language}?",
+  "help_how": "Come si gioca",
+  "help_score": "Come funzionano i punti",
+  "help_culture": "Scegli la mia cultura",
+  "help_culture_a": "Premi ⚙ per scegliere le tue culture e con chi competi.",
+  "help_language": "Cambia lingua",
+  "help_fallback": "Posso aiutarti con lingue, regole, punti e culture. Scegli:"
  },
  "ja": {
   "tagline": "正解だけど、誰も思いつかない答えを出そう。",
@@ -291,7 +351,17 @@
   "miss": "何も沈みませんでした",
   "confirm": "もう一度送信で確定、または修正",
   "setup": "言語と文化",
-  "daily": "今日のダイブ"
+  "daily": "今日のダイブ",
+  "help_bubble": "お困りですか？ここでチャット",
+  "help_hello": "こんにちは！自動ヘルパーです。あなたの言語で入力するか、項目を選んでください。",
+  "help_done": "完了！ゲームは{language}になりました。",
+  "help_offer": "{language}で遊びますか？",
+  "help_how": "遊び方",
+  "help_score": "得点のしくみ",
+  "help_culture": "文化を選ぶ",
+  "help_culture_a": "⚙を押すと、文化と競う相手を選べます。",
+  "help_language": "言語を変える",
+  "help_fallback": "言語、ルール、得点、文化についてお手伝いできます。選んでください："
  },
  "ko": {
   "tagline": "맞지만 아무도 떠올리지 못할 답을 말해 보세요.",
@@ -333,7 +403,17 @@
   "miss": "아무것도 가라앉지 않았어요",
   "confirm": "다시 제출하면 확정, 아니면 수정하세요",
   "setup": "언어와 문화",
-  "daily": "오늘의 다이브"
+  "daily": "오늘의 다이브",
+  "help_bubble": "도움이 필요하세요? 여기서 채팅",
+  "help_hello": "안녕하세요! 자동 도우미예요. 원하는 언어로 입력하거나 주제를 고르세요.",
+  "help_done": "완료! 이제 게임이 {language}로 나옵니다.",
+  "help_offer": "{language}로 플레이할까요?",
+  "help_how": "게임 방법",
+  "help_score": "점수 방식",
+  "help_culture": "내 문화 고르기",
+  "help_culture_a": "⚙를 눌러 문화와 경쟁 상대를 고르세요.",
+  "help_language": "언어 바꾸기",
+  "help_fallback": "언어, 규칙, 점수, 문화에 대해 도와드릴 수 있어요. 골라 주세요:"
  },
  "zh-Hans": {
   "tagline": "说一个正确、但别人想不到的答案。",
@@ -375,7 +455,17 @@
   "miss": "没有答案沉下去",
   "confirm": "再次提交以确认，或修改",
   "setup": "语言和文化",
-  "daily": "每日下潜"
+  "daily": "每日下潜",
+  "help_bubble": "需要帮助？在这里聊天",
+  "help_hello": "你好！我是自动助手。请用你的语言输入，或选择一个主题。",
+  "help_done": "好了！游戏现在是{language}。",
+  "help_offer": "要用{language}玩吗？",
+  "help_how": "怎么玩",
+  "help_score": "怎么计分",
+  "help_culture": "选择我的文化",
+  "help_culture_a": "点击 ⚙ 选择你的文化和竞争对象。",
+  "help_language": "更改语言",
+  "help_fallback": "我可以帮你了解语言、规则、计分和文化。请选择："
  },
  "zh-Hant": {
   "tagline": "說一個正確、但別人想不到的答案。",
@@ -417,7 +507,17 @@
   "miss": "沒有答案沉下去",
   "confirm": "再次送出以確認，或修改",
   "setup": "語言和文化",
-  "daily": "每日下潛"
+  "daily": "每日下潛",
+  "help_bubble": "需要幫助？在這裡聊天",
+  "help_hello": "你好！我是自動助手。請用你的語言輸入，或選擇一個主題。",
+  "help_done": "好了！遊戲現在是{language}。",
+  "help_offer": "要用{language}玩嗎？",
+  "help_how": "怎麼玩",
+  "help_score": "怎麼計分",
+  "help_culture": "選擇我的文化",
+  "help_culture_a": "點擊 ⚙ 選擇你的文化和競爭對象。",
+  "help_language": "更改語言",
+  "help_fallback": "我可以幫你了解語言、規則、計分和文化。請選擇："
  },
  "ar": {
   "tagline": "قل إجابة صحيحة لا تخطر على بال غيرك.",
@@ -459,7 +559,17 @@
   "miss": "لم تصل أي إجابة",
   "confirm": "أرسل مرة أخرى للتأكيد أو عدّل",
   "setup": "اللغة والثقافات",
-  "daily": "غوصة اليوم"
+  "daily": "غوصة اليوم",
+  "help_bubble": "تحتاج مساعدة؟ اكتب هنا",
+  "help_hello": "مرحبًا! أنا المساعد الآلي. اكتب بلغتك أو اختر موضوعًا.",
+  "help_done": "تم! اللعبة الآن بلغة: {language}.",
+  "help_offer": "هل تريد اللعب بلغة: {language}؟",
+  "help_how": "كيف ألعب",
+  "help_score": "كيف تُحسب النقاط",
+  "help_culture": "اختيار ثقافتي",
+  "help_culture_a": "اضغط ⚙ لاختيار ثقافاتك ومن تنافس.",
+  "help_language": "تغيير اللغة",
+  "help_fallback": "يمكنني المساعدة في اللغات والقواعد والنقاط والثقافات. اختر:"
  },
  "hi": {
   "tagline": "ऐसा सही जवाब दीजिए जो किसी और को न सूझे।",
@@ -501,7 +611,17 @@
   "miss": "कुछ नहीं पहुँचा",
   "confirm": "पुष्टि के लिए फिर भेजें, या बदलें",
   "setup": "भाषा और संस्कृतियाँ",
-  "daily": "आज का गोता"
+  "daily": "आज का गोता",
+  "help_bubble": "मदद चाहिए? यहाँ लिखें",
+  "help_hello": "नमस्ते! मैं स्वचालित सहायक हूँ। अपनी भाषा में लिखें या कोई विषय चुनें।",
+  "help_done": "हो गया! खेल अब {language} में है।",
+  "help_offer": "क्या आप {language} में खेलना चाहते हैं?",
+  "help_how": "कैसे खेलें",
+  "help_score": "अंक कैसे मिलते हैं",
+  "help_culture": "मेरी संस्कृति चुनें",
+  "help_culture_a": "अपनी संस्कृतियाँ और प्रतिद्वंद्वी चुनने के लिए ⚙ दबाएँ।",
+  "help_language": "भाषा बदलें",
+  "help_fallback": "मैं भाषा, नियम, अंक और संस्कृति में मदद कर सकता हूँ। चुनें:"
  },
  "nl": {
   "tagline": "Noem iets goeds waar niemand anders aan denkt.",
@@ -543,7 +663,17 @@
   "miss": "Niets geland",
   "confirm": "Verstuur opnieuw om te bevestigen, of pas aan",
   "setup": "Taal en culturen",
-  "daily": "De duik van vandaag"
+  "daily": "De duik van vandaag",
+  "help_bubble": "Hulp nodig? Chat hier",
+  "help_hello": "Hoi! Ik ben de automatische hulp. Typ in je eigen taal of kies een onderwerp.",
+  "help_done": "Klaar! Het spel is nu in het {language}.",
+  "help_offer": "Wil je spelen in het {language}?",
+  "help_how": "Hoe speel je",
+  "help_score": "Hoe werken de punten",
+  "help_culture": "Mijn cultuur kiezen",
+  "help_culture_a": "Druk op ⚙ om je culturen en je tegenstanders te kiezen.",
+  "help_language": "Taal wijzigen",
+  "help_fallback": "Ik kan helpen met talen, regels, punten en culturen. Kies:"
  },
  "ru": {
   "tagline": "Назовите верный ответ, который больше никому не придёт в голову.",
@@ -585,7 +715,17 @@
   "miss": "Ничего не достигло дна",
   "confirm": "Отправьте ещё раз для подтверждения или исправьте",
   "setup": "Язык и культуры",
-  "daily": "Погружение дня"
+  "daily": "Погружение дня",
+  "help_bubble": "Нужна помощь? Пишите сюда",
+  "help_hello": "Привет! Я автоматический помощник. Пишите на своём языке или выберите тему.",
+  "help_done": "Готово! Язык игры: {language}.",
+  "help_offer": "Переключить игру на этот язык: {language}?",
+  "help_how": "Как играть",
+  "help_score": "Как считаются очки",
+  "help_culture": "Выбрать мою культуру",
+  "help_culture_a": "Нажмите ⚙, чтобы выбрать культуры и соперников.",
+  "help_language": "Сменить язык",
+  "help_fallback": "Я могу помочь с языками, правилами, очками и культурами. Выберите:"
  },
  "tr": {
   "tagline": "Doğru ama kimsenin aklına gelmeyecek bir şey söyle.",
@@ -627,6 +767,16 @@
   "miss": "Hiçbir şey ulaşmadı",
   "confirm": "Onaylamak için tekrar gönder ya da düzelt",
   "setup": "Dil ve kültürler",
-  "daily": "Günün dalışı"
+  "daily": "Günün dalışı",
+  "help_bubble": "Yardım mı lazım? Buraya yaz",
+  "help_hello": "Merhaba! Ben otomatik yardımcıyım. Kendi dilinde yaz ya da bir konu seç.",
+  "help_done": "Tamam! Oyunun dili artık {language}.",
+  "help_offer": "Oyunun dili {language} olsun mu?",
+  "help_how": "Nasıl oynanır",
+  "help_score": "Puanlar nasıl hesaplanır",
+  "help_culture": "Kültürümü seç",
+  "help_culture_a": "Kültürlerini ve rakiplerini seçmek için ⚙ düğmesine bas.",
+  "help_language": "Dili değiştir",
+  "help_fallback": "Diller, kurallar, puanlar ve kültürler konusunda yardımcı olabilirim. Seç:"
  }
 }

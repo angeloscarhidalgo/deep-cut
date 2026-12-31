@@ -30,6 +30,15 @@
     <p id="error" role="alert"></p>
   </main>
   <div id="switched" class="switched" role="status" hidden><span id="switched-to"></span><button id="undo-lang"></button></div>
+  <div class="help" id="help">
+    <button id="help-bubble" class="bubble" tabindex="-1" aria-hidden="true"></button>
+    <button id="help-open" class="help-open" aria-expanded="false" aria-controls="help-panel" data-label="help_bubble"><img src="assets/krill.svg" alt=""><b aria-hidden="true">?</b></button>
+  </div>
+  <section id="help-panel" class="help-panel" role="dialog" data-label="help_bubble" hidden>
+    <header><img src="assets/krill.svg" alt=""><span data-i18n="help_bubble"></span><button id="help-close" class="square" aria-label="×">×</button></header>
+    <div id="help-log" class="help-log" role="log"></div>
+    <form id="help-form" autocomplete="off"><input id="help-text" type="text" maxlength="200" dir="auto" enterkeyhint="send" placeholder="English? Español? 中文? العربية?" data-label="help_bubble"><button class="pink" data-i18n="submit"></button></form>
+  </section>
   <dialog id="lang-dialog" data-label="language_label"><form id="lang-form"><button type="button" id="lang-close" class="square close" aria-label="×">×</button>
     <h2 aria-hidden="true">🌐</h2><input id="lang-search" type="text" maxlength="80" dir="auto" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="English? Español? 中文? العربية?" data-label="language_label"></form>
     <p id="lang-none" class="hint" role="status"></p><div id="lang-list" class="lang-list"></div></dialog>

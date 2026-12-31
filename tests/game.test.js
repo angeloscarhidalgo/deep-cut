@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { normalize, matchAnswer } from '../core/match.js';
+import { createHelper } from '../public/helper.js';
 import { languageFinder } from '../public/find-language.js';
 import { rarity, MIN_PLAYERS } from '../core/rarity.js';
 import { makeScope, pickDaily } from '../core/scope.js';
@@ -193,4 +194,13 @@ test('people can ask for a language in any language', () => {
   assert.deepEqual(find('chinese').codes, ['zh-Hans', 'zh-Hant']); assert.equal(find('chinese').sure, false);
   assert.equal(find('not Spanish, English').sure, false, 'two languages named: let the person choose');
   assert.deepEqual(find('klingon').codes, []); assert.equal(find('').codes.length, 15);
+});
+test('the help chat understands requests written in other languages', () => {
+  const ask = createHelper(LANGUAGES), is = (text, current, want) => { const { reply, codes, ...got } = ask(text, current); assert.deepEqual(got, want, text); };
+  is('quiero español', 'en', { do: 'switch', to: 'es' }); is('I want English please', 'ar', { do: 'switch', to: 'en' });
+  is('no entiendo el inglés', 'en', { do: 'offer', to: 'es' }); is("I can't read Arabic", 'ar', { do: 'offer', to: 'en' });
+  is('je ne comprends pas', 'en', { do: 'offer', to: 'fr' }); is('我看不懂', 'en', { do: 'offer', to: 'zh-Hans' }); is('non capisco', 'en', { do: 'offer', to: 'it' }); is('أحتاج مساعدة', 'en', { do: 'offer', to: 'ar' });
+  is('how do I play', 'en', { do: 'topic', topic: 'how' }); is('cómo se juega', 'es', { do: 'topic', topic: 'how' }); is('how do points work', 'en', { do: 'topic', topic: 'score' });
+  is('asdfgh', 'en', { do: 'topic', topic: 'none' }); is('chinese', 'en', { do: 'choose' }); is('change language', 'en', { do: 'choose' });
+  assert.equal(ask('¿cómo se juega?', 'en').reply, 'es', 'answers in the language of the question');
 });

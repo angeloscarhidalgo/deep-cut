@@ -1,6 +1,7 @@
 import { Ocean, easeInOut, easeOut } from './ocean/ocean.js';
 import { Sound } from './ocean/sound.js';
 import { languageFinder } from './find-language.js';
+import { createHelper } from './helper.js';
 
 const $ = id => document.getElementById(id);
 const [ui, { languages }] = await Promise.all(['ui.json', 'api/config'].map(u => fetch(u).then(r => r.json())));
@@ -10,15 +11,8 @@ const ROUND_MS = 25000, reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const prefs = { byLang: {}, ...(() => { try { return JSON.parse(localStorage.getItem('deepcut.prefs')); } catch { return null; } })() };
 const save = () => { try { localStorage.setItem('deepcut.prefs', JSON.stringify(prefs)); } catch { /* storage unavailable */ } };
 
-function detect() {
-  for (const tag of navigator.languages || []) {
-    if (/^zh/i.test(tag)) return /hant|tw|hk|mo/i.test(tag) ? 'zh-Hant' : 'zh-Hans';
-    const base = tag.slice(0, 2).toLowerCase();
-    if (languages[base]) return base;
-  }
-  return 'en';
-}
-let lang = languages[prefs.lang] ? prefs.lang : detect();
+// English unless the player has chosen: the help bubble greets everyone else in their own language.
+let lang = languages[prefs.lang] ? prefs.lang : 'en';
 let state = null, ticker = null, busy = false, queuedLang = null, undoTimer = null;
 const scene = new Ocean($('ocean'), $('mascot')), sound = new Sound();
 sound.muted = !!prefs.muted; $('mute').setAttribute('aria-pressed', String(!!prefs.muted));
@@ -116,6 +110,58 @@ function switchTo(code, undo = true) {
     $('undo-lang').onclick = () => switchTo(before, false); undoTimer = setTimeout(() => { $('switched').hidden = true; }, 15000);
   }
 }
+
+// ---- help chat ----
+const understand = createHelper(languages);
+const say = (code, key, vars = {}) => ui[code][key].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+const nameIn = (code, reader) => new Intl.DisplayNames([reader], { type: 'language' }).of(code);
+function message(text, code, choices = [], mine = false) {
+  const box = el('div', null, mine ? 'msg mine' : 'msg'); box.append(el('p', text)); box.dir = 'auto'; if (code) box.lang = code;
+  if (choices.length) { const row = el('div', null, 'choices'); row.append(...choices.map(([label, act, l]) => { const b = el('button', label); b.type = 'button'; b.dir = 'auto'; if (l) b.lang = l; b.addEventListener('click', act); return b; })); box.append(row); }
+  $('help-log').append(box); box.scrollIntoView({ block: 'nearest' });
+}
+const topicChoices = code => [['help_language', 'language'], ['help_how', 'how'], ['help_score', 'score'], ['help_culture', 'culture']].map(([key, topic]) => [say(code, key), () => { message(say(code, key), code, [], true); answerTopic(topic, code); }]);
+const languageChoices = codes => codes.map(c => [languages[c].name, () => helpSwitch(c), c]);
+function answerTopic(topic, code) {
+  if (topic === 'language') return message('🌐', code, languageChoices(Object.keys(languages)));
+  if (topic === 'how') return message(['tagline', 'rule1', 'rule2'].map(k => say(code, k)).join(' '), code);
+  if (topic === 'score') return message(['rule2', 'rule3'].map(k => say(code, k)).join(' '), code);
+  if (topic === 'culture') return message(say(code, 'help_culture_a'), code, [['⚙', () => { closeHelp(); $('open-setup').click(); }]]);
+  message(say(code, 'help_fallback'), code, topicChoices(code));
+}
+function helpSwitch(code) {
+  chooseLanguage(code);
+  message(say(code, 'help_done', { language: nameIn(code, code) }), code, topicChoices(code));
+}
+function openHelp() {
+  $('help-panel').hidden = false; $('help').hidden = true; $('help-open').setAttribute('aria-expanded', 'true');
+  if (!$('help-log').children.length) {
+    message(say(lang, 'help_hello'), lang, topicChoices(lang));
+    message('🌐', null, languageChoices(Object.keys(languages)));
+    $('help-log').scrollTop = 0;
+  }
+  $('help-text').focus();
+}
+function closeHelp() { $('help-panel').hidden = true; $('help').hidden = false; $('help-open').setAttribute('aria-expanded', 'false'); $('help-open').focus(); }
+$('help-form').addEventListener('submit', e => {
+  e.preventDefault(); const text = $('help-text').value.trim(); if (!text) return;
+  $('help-text').value = ''; message(text, null, [], true);
+  const r = understand(text, lang);
+  if (r.do === 'switch') helpSwitch(r.to);
+  else if (r.do === 'offer') message(say(r.to, 'help_offer', { language: nameIn(r.to, r.to) }), r.to, [[languages[r.to].name, () => helpSwitch(r.to), r.to], ...topicChoices(r.to)]);
+  else if (r.do === 'choose') message('🌐', r.reply, languageChoices(r.codes));
+  else answerTopic(r.topic, r.reply);
+});
+for (const id of ['help-open', 'help-bubble']) $(id).addEventListener('click', openHelp);
+$('help-close').addEventListener('click', closeHelp);
+$('help-panel').addEventListener('keydown', e => { if (e.key === 'Escape') closeHelp(); });
+
+// Three languages at a time, the visitor's own browser languages right after English.
+const wanted = (navigator.languages || []).map(tag => /^zh/i.test(tag) ? (/hant|tw|hk|mo/i.test(tag) ? 'zh-Hant' : 'zh-Hans') : tag.slice(0, 2).toLowerCase()).filter(c => languages[c]);
+const greet = [...new Set(['en', ...wanted, 'es', 'zh-Hans', 'fr', 'it', 'pt', 'ar', 'hi', 'de', ...Object.keys(languages)])];
+let greeting = 0;
+const showGreeting = () => { $('help-bubble').replaceChildren(...greet.slice(greeting, greeting + 3).map(c => { const line = el('span', ui[c].help_bubble); line.lang = c; line.dir = 'auto'; return line; })); greeting = (greeting + 3) % greet.length; };
+showGreeting(); setInterval(showGreeting, 4000);
 
 // ---- dive ----
 function hud(total = state.total) {
