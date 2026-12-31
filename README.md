@@ -31,13 +31,14 @@ Docs: [feature status](docs/FEATURE_STATUS.md), [scoring](docs/REGIONAL_SCORING.
 Runs on Vercel with any Postgres database. Connect a database that sets `DATABASE_URL` (and optionally
 `DATABASE_URL_UNPOOLED`), then deploy: the build creates the tables and adds new questions, and never changes player data.
 The live game (https://deep-cut-seven.vercel.app) updates by itself whenever `main` changes on GitHub.
+`scripts/backup.js` saves everything players created and can restore it into a new database.
 The review page stays locked unless `ADMIN_TOKEN` is set. To run the tests on an empty Postgres database: `TEST_DATABASE_URL=… npm test`.
 
 ## Licences
 
 - Code: MIT (`LICENSE`).
 - `public/ocean/` and the sprites in `public/assets/`: adapted from OpenKrillion, MIT (`public/ocean/LICENSE`).
-- `data/wide-answers.json`: Wikidata (CC0) and names from Topend Sports. `data/familiarity.json`: derived from wordfreq (Robyn Speer, CC BY-SA 4.0)
+- `data/wide-answers.json` and `data/topics.json`: Wikidata (CC0), plus names from Topend Sports in the first. `data/familiarity.json` and `data/topics-familiarity.json`: derived from wordfreq (Robyn Speer, CC BY-SA 4.0)
   and Wikimedia pageviews (CC0), shared under CC BY-SA 4.0.
 - VT323 font: SIL Open Font License (`public/assets/VT323-LICENSE.txt`).
 - `data/local-words.json`: built from English Wiktionary's regional categories, CC BY-SA 4.0. Changes: filtered and

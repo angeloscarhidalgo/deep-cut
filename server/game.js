@@ -66,10 +66,11 @@ export function createGame(db, { now = () => Date.now() } = {}) {
         if (existing) return view(tx, existing);
       }
       let ids;
-      const pick = async seed => pickDaily(await promptsFor(tx, lang), scope, seed, ROUND_SIZE);
-      if (kind === 'practice') ids = await pick(randomUUID());
+      const pick = async (seed, used) => pickDaily(await promptsFor(tx, lang), scope, seed, ROUND_SIZE, used.flatMap(r => r.prompt_ids));
+      if (kind === 'practice') ids = await pick(randomUUID(), await rows(tx, 'SELECT prompt_ids FROM sessions WHERE player_id=$1 AND lang=$2 ORDER BY created_at DESC LIMIT 12', [player, lang]));
       else { // Stored once, so later content edits never change a day already played.
-        await tx.query('INSERT INTO daily_challenges VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [day, scope.key, await pick(`${day}|${scope.key}`)]);
+        await tx.query('INSERT INTO daily_challenges VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [day, scope.key, await pick(`${day}|${scope.key}`,
+          await rows(tx, 'SELECT prompt_ids FROM daily_challenges WHERE scope_key=$1 AND day<$2 ORDER BY day DESC LIMIT 12', [scope.key, day]))]);
         ids = (await one(tx, 'SELECT prompt_ids FROM daily_challenges WHERE day=$1 AND scope_key=$2', [day, scope.key])).prompt_ids;
       }
       const created = await one(tx, `INSERT INTO sessions(id,player_id,kind,day,lang,scope_key,scope_regions,player_regions,prompt_ids,started_at)

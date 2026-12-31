@@ -59,9 +59,12 @@ CREATE TABLE IF NOT EXISTS rate_limits (key text, minute bigint, count int NOT N
 -- New players per connection per hour. The key is a salted hash, never the address, and is deleted after a day.
 CREATE TABLE IF NOT EXISTS new_players (key text, hour bigint, count int NOT NULL DEFAULT 1, PRIMARY KEY (key, hour));
 
+-- Fingerprint of the question files already loaded, so an unchanged start is quick.
+CREATE TABLE IF NOT EXISTS loaded_content (one boolean PRIMARY KEY DEFAULT true CHECK (one), fingerprint text NOT NULL);
+
 -- Only the server touches these tables: RLS on with no policies denies Supabase's public API roles.
 DO $$ DECLARE t text; BEGIN
   FOREACH t IN ARRAY ARRAY['regions','languages','language_regions','sources','prompts','prompt_regions','answers','answer_regions','answer_forms',
-    'players','daily_challenges','sessions','session_results','answer_votes','review_queue','review_reporters','rate_limits','new_players'] LOOP
+    'players','daily_challenges','sessions','session_results','answer_votes','review_queue','review_reporters','rate_limits','new_players','loaded_content'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
   END LOOP; END $$;

@@ -1,4 +1,5 @@
 import { readFile, mkdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { LANGUAGES } from '../data/languages.js';
 import { geoPrompts } from '../data/geo.js';
 import { SOURCES, REGION_PROMPTS, REGIONAL_ALIASES, DOMINICAN_WORDS } from '../data/caribbean.js';
@@ -10,7 +11,7 @@ import { normalize } from '../core/match.js';
 const read = p => readFile(new URL(p, import.meta.url), 'utf8');
 
 /** Estimated tier per answer id, used until enough people have played. */
-export const ESTIMATES = new Map(Object.entries(JSON.parse(await read('../data/familiarity.json')))
+export const ESTIMATES = new Map(Object.entries(JSON.parse(await read('../data/familiarity.json'))).concat(Object.entries(JSON.parse(await read('../data/topics-familiarity.json'))))
   .flatMap(([pid, tiers]) => Object.entries(tiers).flatMap(([tier, keys]) => keys.map(k => [`${pid}.${k}`, tier]))));
 
 export async function openDb(dir) {
@@ -46,6 +47,9 @@ export async function allPrompts() {
       byKey.get(key).forms.push(...names.map(text => ({ text, regions: [], source: from ? 'topend' : 'wikidata', origin: 'source', confidence: from ? 'low' : 'medium' })));
     }
   }
+  // Answers here are keyed by Wikidata id: [id, name, other names…].
+  for (const [concept, { text, answers }] of Object.entries(JSON.parse(await read('../data/topics.json')))) for (const lang of Object.keys(answers)) out.push({ lang, concept, text: text[lang], regions: [],
+    answers: answers[lang].map(([key, ...names]) => ({ key, regions: [], forms: names.map(t => ({ text: t, regions: [], source: 'wikidata', origin: 'source', confidence: 'medium' })) })) });
   for (const p of REGION_PROMPTS) out.push({ ...p, answers: p.answers.map(a => ({ key: a.forms[0].text, regions: a.regions,
     forms: a.forms.map(f => ({ ...f, origin: 'source' })) })) });
   out.push(...await localWordPrompts());
@@ -76,7 +80,9 @@ async function localWordPrompts() {
 
 // Safe to run at every start: adds new content, never touches player data or reviewed wording.
 async function seed(db) {
-  const prompts = await allPrompts();
+  const prompts = await allPrompts(), pending = JSON.parse(await read('../data/review-seed.json'));
+  const fingerprint = createHash('sha256').update(JSON.stringify([LANGUAGES, SOURCES, prompts, pending])).update(await read('./db.js')).digest('hex');
+  if ((await db.query('SELECT 1 FROM loaded_content WHERE fingerprint=$1', [fingerprint])).rows.length) return;
   await db.transaction(async tx => {
     const q = (sql, args) => tx.query(sql, args);
     for (const [code, l] of Object.entries(LANGUAGES)) {
@@ -110,9 +116,9 @@ async function seed(db) {
     await q(`UPDATE review_queue SET status='approved', decided_note='Added from a sourced list', decided_at=now() FROM jsonb_to_recordset($1::jsonb) AS x(prompt_id text, norm text)
       WHERE review_queue.status='pending' AND review_queue.prompt_id=x.prompt_id AND review_queue.norm=x.norm`, [JSON.stringify(listed)]);
     // Words Dominicans submitted to AsíHablamos that nothing else confirms: a person decides, not the game.
-    const pending = JSON.parse(await read('../data/review-seed.json'));
     for (const { prompt, region, words } of pending) await q(`INSERT INTO review_queue(prompt_id,norm,raw,scope_key,player_regions,players)
       SELECT $1, x.norm, x.raw, $2, ARRAY[$3], 0 FROM jsonb_to_recordset($4::jsonb) AS x(norm text, raw text) ON CONFLICT DO NOTHING`,
       [prompt, `es:${region}`, region, JSON.stringify(words.map(raw => ({ raw, norm: normalize(raw, 'es') })))]);
+    await q('INSERT INTO loaded_content(fingerprint) VALUES ($1) ON CONFLICT (one) DO UPDATE SET fingerprint=excluded.fingerprint', [fingerprint]);
   });
 }

@@ -27,10 +27,24 @@ export function seededShuffle(items, seed) {
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
   return out;
 }
-/** Daily set: up to two region prompts, the rest shared across the language. */
-export function pickDaily(prompts, scope, seed, size = 7) {
-  const fit = seededShuffle(prompts.filter(p => promptFits(p.regions, scope, p.wide)), seed);
-  const local = fit.filter(p => p.regions.length).slice(0, 2);
-  const picked = [...local, ...fit.filter(p => !p.regions.length)].slice(0, size);
+// Similar questions, so one round never feels like the same question again and again.
+const FAMILIES = [/^(geo_|latam|capital|currency|us_state)/, /^(river|mountain|lake|volcano|desert|sea)$/, /^(planet|constellation|moon)$/, /^(bird|insect|dinosaur|mammal|fish|dog|cat_breed|horse_breed)$/,
+  /^(fruit|cheese|pasta|bread|dessert|soup|drink)$/, /^(sport|ball_sport|martial_art|football_club|nba_team)$/, /^(painter|composer|nobel_literature|us_president|shakespeare)$/, /^(music_genre|instrument|dance)$/];
+const family = id => { const concept = id.slice(id.indexOf('.') + 1), i = FAMILIES.findIndex(f => f.test(concept)); return i < 0 ? concept : i; };
+/**
+ * One round: up to two region prompts, the rest shared across the language, at most two alike while there is a choice.
+ * recent: prompt ids already used, newest first. They come back only when nothing fresher is left, oldest first.
+ */
+export function pickDaily(prompts, scope, seed, size = 7, recent = []) {
+  const age = p => { const i = recent.indexOf(p.id); return i < 0 ? Infinity : i; };
+  const fit = seededShuffle(prompts.filter(p => promptFits(p.regions, scope, p.wide)), seed)
+    .map(p => ({ p, age: age(p) })).sort((a, b) => a.age === b.age ? 0 : b.age - a.age).map(x => x.p);
+  const local = fit.filter(p => p.regions.length).slice(0, 2), count = new Map(), picked = [...local], alike = [];
+  for (const p of fit.filter(p => !p.regions.length)) {
+    if (picked.length >= size) break;
+    const f = family(p.id), n = count.get(f) || 0;
+    if (n < 2) { picked.push(p); count.set(f, n + 1); } else alike.push(p);
+  }
+  picked.push(...alike.slice(0, size - picked.length));
   return seededShuffle(picked, seed + '#order').map(p => p.id);
 }
