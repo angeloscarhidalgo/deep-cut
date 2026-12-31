@@ -1,5 +1,6 @@
 import { Ocean, easeInOut, easeOut } from './ocean/ocean.js';
 import { Sound } from './ocean/sound.js';
+import { languageFinder } from './find-language.js';
 
 const $ = id => document.getElementById(id);
 const [ui, { languages }] = await Promise.all(['ui.json', 'api/config'].map(u => fetch(u).then(r => r.json())));
@@ -18,7 +19,7 @@ function detect() {
   return 'en';
 }
 let lang = languages[prefs.lang] ? prefs.lang : detect();
-let state = null, ticker = null, busy = false;
+let state = null, ticker = null, busy = false, queuedLang = null, undoTimer = null;
 const scene = new Ocean($('ocean'), $('mascot')), sound = new Sound();
 sound.muted = !!prefs.muted; $('mute').setAttribute('aria-pressed', String(!!prefs.muted));
 
@@ -48,7 +49,7 @@ async function api(path, body) {
 }
 async function run(fn) {
   if (busy) return; busy = true; $('error').textContent = '';
-  try { await fn(); } catch (e) { $('error').textContent = e.message; } finally { busy = false; }
+  try { await fn(); } catch (e) { $('error').textContent = e.message; } finally { busy = false; if (queuedLang) { const next = queuedLang; queuedLang = null; switchTo(next); } }
 }
 
 // ---- setup ----
@@ -57,6 +58,7 @@ function applyLanguage() {
   document.documentElement.dir = languages[lang].rtl ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
   document.querySelectorAll('[data-label]').forEach(n => n.setAttribute('aria-label', t(n.dataset.label)));
+  $('lang-name').textContent = languages[lang].name; $('setup-lang').textContent = `🌐 ${languages[lang].name}`;
   $('answer').placeholder = t('placeholder'); $('answer').setAttribute('aria-label', t('placeholder'));
   $('regions').replaceChildren(...languages[lang].regions.map(code => {
     const label = el('label'), input = el('input');
@@ -84,6 +86,35 @@ function syncSetup() {
   });
   const who = m.mode === 'single' ? regionName(m.primary) : m.mode === 'multi' ? listRegions(m.regions) : t('language');
   $('summary').textContent = `${languages[lang].name} · ${who} ⚙`;
+}
+
+// ---- language ----
+const findLanguage = languageFinder(languages);
+function listLanguages() {
+  const text = $('lang-search').value, { codes, sure } = findLanguage(text), none = !codes.length;
+  $('lang-none').textContent = none ? `“${text.trim()}” ✗` : '';
+  $('lang-list').replaceChildren(...(none ? Object.keys(languages) : codes).map(code => {
+    const b = el('button', languages[code].name); b.type = 'button'; b.lang = code; b.dir = 'auto';
+    if (code === lang) b.setAttribute('aria-current', 'true');
+    b.addEventListener('click', () => chooseLanguage(code)); return b;
+  }));
+  return sure ? codes[0] : null;
+}
+function openLanguages() { $('setup').close(); $('lang-search').value = ''; listLanguages(); $('lang-dialog').showModal(); $('lang-search').focus(); }
+function chooseLanguage(code) {
+  $('lang-dialog').close();
+  if (code !== lang) { if (busy) queuedLang = code; else switchTo(code); }
+}
+function switchTo(code, undo = true) {
+  const before = lang;
+  clearInterval(ticker); document.body.classList.remove('hot');
+  lang = prefs.lang = code; save(); applyLanguage(); $('error').textContent = ''; phase('intro');
+  // The way back is written in the language being left, so it is readable after an accident.
+  clearTimeout(undoTimer); $('switched').hidden = !undo;
+  if (undo) {
+    $('switched-to').textContent = `🌐 ${languages[code].name}`; $('undo-lang').textContent = `↩ ${languages[before].name}`; $('undo-lang').lang = before;
+    $('undo-lang').onclick = () => switchTo(before, false); undoTimer = setTimeout(() => { $('switched').hidden = true; }, 15000);
+  }
 }
 
 // ---- dive ----
@@ -181,9 +212,10 @@ async function share() {
   try { await navigator.clipboard.writeText(text); $('share-status').textContent = t('copied'); } catch { $('share-status').textContent = text; }
 }
 
-for (const [code, l] of Object.entries(languages)) { const o = new Option(l.name, code); o.lang = code; $('lang').append(o); }
-$('lang').value = lang;
-$('lang').addEventListener('change', () => { lang = prefs.lang = $('lang').value; save(); applyLanguage(); if (state) phase('intro'); });
+for (const id of ['open-lang', 'setup-lang']) $(id).addEventListener('click', openLanguages);
+$('lang-close').addEventListener('click', () => $('lang-dialog').close());
+$('lang-search').addEventListener('input', listLanguages);
+$('lang-form').addEventListener('submit', e => { e.preventDefault(); const code = listLanguages(); if (code) chooseLanguage(code); });
 $('primary').addEventListener('change', () => { mine().primary = $('primary').value; save(); syncSetup(); });
 document.querySelectorAll('[name=mode]').forEach(r => r.addEventListener('change', () => { mine().mode = r.value; save(); syncSetup(); }));
 for (const id of ['summary', 'open-setup']) $(id).addEventListener('click', () => { if ($('intro').hidden) phase('intro'); $('setup').showModal(); });

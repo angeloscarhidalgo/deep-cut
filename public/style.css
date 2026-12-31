@@ -72,6 +72,14 @@ fieldset { border: 0; padding: 0; margin: 18px 0; min-width: 0; } legend { paddi
 .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips label { position: relative; border: 1px solid #35507a; padding: 3px 10px; } .chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } .chips label:has(:checked) { background: var(--cyan); color: #04202a; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; } .radio { display: flex; gap: 10px; align-items: center; padding: 3px 0; } .radio input { accent-color: var(--cyan); width: 18px; height: 18px; } .radio:has(:disabled) { opacity: .45; }
 :focus-visible, .chips label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+body:not([data-phase=intro], [data-phase=done]) .corner { flex-direction: column-reverse; align-items: flex-end; }
+body:not([data-phase=intro], [data-phase=done]) #lang-name { display: none; }
+.wide { width: auto; min-width: 40px; padding: 0 9px; }
+.lang-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
+.lang-list button { padding: 10px; background: #101d33; border: 1px solid #35507a; } .lang-list button:hover { background: #1b3050; } .lang-list [aria-current] { border-color: var(--cyan); color: var(--cyan); }
+#lang-search { width: 100%; height: 52px; padding: 0 14px; background: #050a14; color: var(--foam); border: 2px solid var(--cyan); }
+.switched { position: fixed; z-index: 25; top: 64px; left: 0; right: 0; margin: auto; width: max-content; max-width: calc(100% - 24px); display: flex; gap: 14px; align-items: center; padding: 8px 8px 8px 16px; background: #0b1526; border: 2px solid var(--cyan); }
+.switched button { padding: 6px 14px; border: 0; background: var(--pink); color: #1a0510; }
 @keyframes swim { 50% { transform: translateY(-7px) rotate(4deg); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(-40px) scale(.9); } }
 @media (max-width: 560px) { .hud { width: calc(100% - 76px); margin-inline: 10px auto; } [dir=rtl] .hud { margin-inline: 10px auto; } .pod { min-width: 70px; padding: 4px 8px; } .dots i { width: 9px; height: 12px; } .dots { gap: 2px; } .dock input, .pink { height: 50px; } }

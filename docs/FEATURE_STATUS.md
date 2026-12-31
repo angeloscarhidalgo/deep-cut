@@ -1,6 +1,6 @@
 # Feature status
 
-**Working and tested:** 7-question daily and practice rounds, 3-second preview, two-step typo correction, depth tiers, ocean scene and sound, server-side timer and scoring, 15 interface languages with right-to-left Arabic,
+**Working and tested:** 7-question daily and practice rounds, 3-second preview, two-step typo correction, depth tiers, ocean scene and sound, server-side timer and scoring, 15 interface languages with right-to-left Arabic, language switching by typing its name in any of them (with undo),
 multiple cultures per player, three competition modes, provisional and real-count rarity, unknown-answer queue, review page.
 
 **Partly done:** native review (tools exist; one Dominican reviewer lined up, nobody for other varieties); regional words (some regions have no list yet);

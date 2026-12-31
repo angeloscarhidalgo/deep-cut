@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { normalize, matchAnswer } from '../core/match.js';
+import { languageFinder } from '../public/find-language.js';
 import { rarity, MIN_PLAYERS } from '../core/rarity.js';
 import { makeScope, pickDaily } from '../core/scope.js';
 import { LANGUAGES } from '../data/languages.js';
@@ -182,4 +183,14 @@ test('Simplified Chinese words are stored in Simplified characters', async () =>
   assert.equal((await (await at(p, SG)).say('垃圾虫')).status, 'accepted');
   const words = JSON.parse(readFileSync(new URL('../data/local-words.json', import.meta.url)));
   assert.ok(!Object.values(words['zh-Hans']).flat().some(w => /[蟲語陣長飛應華]/.test(w)));
+});
+test('people can ask for a language in any language', () => {
+  const find = languageFinder(LANGUAGES);
+  for (const [text, code] of [['English', 'en'], ['inglés', 'en'], ['ingles', 'en'], ['الإنجليزية', 'en'], ['انجليزي', 'en'], ['英語', 'en'], ['영어', 'en'], ['английский', 'en'], ['अंग्रेज़ी', 'en'], ['İngilizce', 'en'],
+    ['I want English please', 'en'], ['quiero ingles por favor', 'en'], ['englsh', 'en'], ['espanol', 'es'], ['Spanish', 'es'], ['allemand', 'de'], ['アラビア語', 'ar'], ['繁體中文', 'zh-Hant'], ['हिंदी', 'hi'], ['fr', 'fr']]) {
+    const r = find(text); assert.equal(r.codes[0], code, text); assert.ok(r.sure, text);
+  }
+  assert.deepEqual(find('chinese').codes, ['zh-Hans', 'zh-Hant']); assert.equal(find('chinese').sure, false);
+  assert.equal(find('not Spanish, English').sure, false, 'two languages named: let the person choose');
+  assert.deepEqual(find('klingon').codes, []); assert.equal(find('').codes.length, 15);
 });

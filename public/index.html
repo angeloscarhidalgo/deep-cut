@@ -13,7 +13,7 @@
   <main id="game">
     <canvas id="ocean" aria-hidden="true"></canvas>
     <div class="crt" aria-hidden="true"></div>
-    <div class="corner"><button id="mute" class="square" aria-label="Sound" aria-pressed="false">♪</button><button id="open-setup" class="square" data-label="setup">⚙</button></div>
+    <div class="corner"><button id="open-lang" class="square wide" data-label="language_label">🌐 <span id="lang-name"></span></button><button id="mute" class="square" aria-label="Sound" aria-pressed="false">♪</button><button id="open-setup" class="square" data-label="setup">⚙</button></div>
     <header class="hero" id="hero"><h1>DEEP CUT</h1><p data-i18n="daily"></p></header>
     <div class="hud"><div class="pod"><span data-i18n="depth"></span><strong id="depth" dir="ltr">0m</strong></div><div id="dots" class="dots" aria-hidden="true"></div><div class="pod"><span data-i18n="score"></span><strong id="score">0</strong></div></div>
     <button id="mascot" class="mascot" tabindex="-1" aria-hidden="true"><img src="assets/krill.svg" alt=""></button>
@@ -29,8 +29,12 @@
     <section id="results" class="results" tabindex="-1" hidden><h2 data-i18n="final"></h2><p class="total"><bdi id="total" dir="ltr"></bdi></p><p id="end-pool" class="hint"></p><div id="chart" class="chart" aria-hidden="true"></div><ol id="recap"></ol><div class="actions"><button id="btn-share" class="big" data-i18n="share"></button><button id="btn-again" class="quiet" data-i18n="practice"></button></div><p id="share-status" role="status"></p></section>
     <p id="error" role="alert"></p>
   </main>
+  <div id="switched" class="switched" role="status" hidden><span id="switched-to"></span><button id="undo-lang"></button></div>
+  <dialog id="lang-dialog" data-label="language_label"><form id="lang-form"><button type="button" id="lang-close" class="square close" aria-label="×">×</button>
+    <h2 aria-hidden="true">🌐</h2><input id="lang-search" type="text" maxlength="80" dir="auto" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="English? Español? 中文? العربية?" data-label="language_label"></form>
+    <p id="lang-none" class="hint" role="status"></p><div id="lang-list" class="lang-list"></div></dialog>
   <dialog id="setup" aria-labelledby="setup-title"><form method="dialog"><button class="square close" aria-label="×">×</button></form>
-    <h2 id="setup-title" data-i18n="setup"></h2><select id="lang" data-label="language_label"></select>
+    <h2 id="setup-title" data-i18n="setup"></h2><button type="button" id="setup-lang" class="square wide" data-label="language_label"></button>
     <fieldset><legend data-i18n="regions"></legend><div id="regions" class="chips"></div></fieldset>
     <label id="primary-row" class="row"><span data-i18n="primary"></span><select id="primary"></select></label>
     <fieldset><legend data-i18n="scope"></legend><label class="radio"><input type="radio" name="mode" value="single"><span data-i18n="single"></span></label><label class="radio"><input type="radio" name="mode" value="multi"><span data-i18n="multi"></span></label><label class="radio"><input type="radio" name="mode" value="language"><span data-i18n="language"></span></label></fieldset>
