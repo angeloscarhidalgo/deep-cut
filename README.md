@@ -8,7 +8,7 @@ format with permission, under its own name and with its own questions. It is not
 ## Run
 
     npm install
-    npm start          # http://localhost:3060
+    npm run dev        # starts the game and opens http://localhost:3060
     npm test
 
 Data lives in `.data/` (Postgres running inside Node through PGlite). To review unknown answers
