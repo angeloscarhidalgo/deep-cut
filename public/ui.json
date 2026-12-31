@@ -49,7 +49,8 @@
   "help_culture": "Choose my culture",
   "help_culture_a": "Press ⚙ to choose your cultures and who you compete with.",
   "help_language": "Change language",
-  "help_fallback": "I can help with languages, rules, scoring and cultures. Pick one:"
+  "help_fallback": "I can help with languages, rules, scoring and cultures. Pick one:",
+  "help_short": "Help?"
  },
  "es": {
   "tagline": "Di algo correcto en lo que nadie más piense.",
@@ -101,7 +102,8 @@
   "help_culture": "Elegir mi cultura",
   "help_culture_a": "Pulsa ⚙ para elegir tus culturas y con quién compites.",
   "help_language": "Cambiar idioma",
-  "help_fallback": "Puedo ayudarte con idiomas, reglas, puntos y culturas. Elige uno:"
+  "help_fallback": "Puedo ayudarte con idiomas, reglas, puntos y culturas. Elige uno:",
+  "help_short": "¿Ayuda?"
  },
  "fr": {
   "tagline": "Trouve une bonne réponse à laquelle personne d’autre ne pense.",
@@ -153,7 +155,8 @@
   "help_culture": "Choisir ma culture",
   "help_culture_a": "Appuie sur ⚙ pour choisir tes cultures et tes adversaires.",
   "help_language": "Changer de langue",
-  "help_fallback": "Je peux aider pour les langues, les règles, les points et les cultures. Choisis :"
+  "help_fallback": "Je peux aider pour les langues, les règles, les points et les cultures. Choisis :",
+  "help_short": "Aide ?"
  },
  "de": {
   "tagline": "Nenne etwas Richtiges, an das sonst niemand denkt.",
@@ -205,7 +208,8 @@
   "help_culture": "Meine Kultur wählen",
   "help_culture_a": "Drücke ⚙, um deine Kulturen und deine Gegner zu wählen.",
   "help_language": "Sprache ändern",
-  "help_fallback": "Ich helfe bei Sprachen, Regeln, Punkten und Kulturen. Wähle etwas:"
+  "help_fallback": "Ich helfe bei Sprachen, Regeln, Punkten und Kulturen. Wähle etwas:",
+  "help_short": "Hilfe?"
  },
  "pt": {
   "tagline": "Diga algo correto em que ninguém mais pense.",
@@ -257,7 +261,8 @@
   "help_culture": "Escolher minha cultura",
   "help_culture_a": "Toque em ⚙ para escolher suas culturas e com quem você compete.",
   "help_language": "Mudar idioma",
-  "help_fallback": "Posso ajudar com idiomas, regras, pontos e culturas. Escolha:"
+  "help_fallback": "Posso ajudar com idiomas, regras, pontos e culturas. Escolha:",
+  "help_short": "Ajuda?"
  },
  "it": {
   "tagline": "Di’ qualcosa di giusto a cui nessun altro pensa.",
@@ -309,7 +314,8 @@
   "help_culture": "Scegli la mia cultura",
   "help_culture_a": "Premi ⚙ per scegliere le tue culture e con chi competi.",
   "help_language": "Cambia lingua",
-  "help_fallback": "Posso aiutarti con lingue, regole, punti e culture. Scegli:"
+  "help_fallback": "Posso aiutarti con lingue, regole, punti e culture. Scegli:",
+  "help_short": "Aiuto?"
  },
  "ja": {
   "tagline": "正解だけど、誰も思いつかない答えを出そう。",
@@ -361,7 +367,8 @@
   "help_culture": "文化を選ぶ",
   "help_culture_a": "⚙を押すと、文化と競う相手を選べます。",
   "help_language": "言語を変える",
-  "help_fallback": "言語、ルール、得点、文化についてお手伝いできます。選んでください："
+  "help_fallback": "言語、ルール、得点、文化についてお手伝いできます。選んでください：",
+  "help_short": "ヘルプ？"
  },
  "ko": {
   "tagline": "맞지만 아무도 떠올리지 못할 답을 말해 보세요.",
@@ -413,7 +420,8 @@
   "help_culture": "내 문화 고르기",
   "help_culture_a": "⚙를 눌러 문화와 경쟁 상대를 고르세요.",
   "help_language": "언어 바꾸기",
-  "help_fallback": "언어, 규칙, 점수, 문화에 대해 도와드릴 수 있어요. 골라 주세요:"
+  "help_fallback": "언어, 규칙, 점수, 문화에 대해 도와드릴 수 있어요. 골라 주세요:",
+  "help_short": "도움말?"
  },
  "zh-Hans": {
   "tagline": "说一个正确、但别人想不到的答案。",
@@ -465,7 +473,8 @@
   "help_culture": "选择我的文化",
   "help_culture_a": "点击 ⚙ 选择你的文化和竞争对象。",
   "help_language": "更改语言",
-  "help_fallback": "我可以帮你了解语言、规则、计分和文化。请选择："
+  "help_fallback": "我可以帮你了解语言、规则、计分和文化。请选择：",
+  "help_short": "帮助？"
  },
  "zh-Hant": {
   "tagline": "說一個正確、但別人想不到的答案。",
@@ -517,7 +526,8 @@
   "help_culture": "選擇我的文化",
   "help_culture_a": "點擊 ⚙ 選擇你的文化和競爭對象。",
   "help_language": "更改語言",
-  "help_fallback": "我可以幫你了解語言、規則、計分和文化。請選擇："
+  "help_fallback": "我可以幫你了解語言、規則、計分和文化。請選擇：",
+  "help_short": "幫助？"
  },
  "ar": {
   "tagline": "قل إجابة صحيحة لا تخطر على بال غيرك.",
@@ -569,7 +579,8 @@
   "help_culture": "اختيار ثقافتي",
   "help_culture_a": "اضغط ⚙ لاختيار ثقافاتك ومن تنافس.",
   "help_language": "تغيير اللغة",
-  "help_fallback": "يمكنني المساعدة في اللغات والقواعد والنقاط والثقافات. اختر:"
+  "help_fallback": "يمكنني المساعدة في اللغات والقواعد والنقاط والثقافات. اختر:",
+  "help_short": "مساعدة؟"
  },
  "hi": {
   "tagline": "ऐसा सही जवाब दीजिए जो किसी और को न सूझे।",
@@ -621,7 +632,8 @@
   "help_culture": "मेरी संस्कृति चुनें",
   "help_culture_a": "अपनी संस्कृतियाँ और प्रतिद्वंद्वी चुनने के लिए ⚙ दबाएँ।",
   "help_language": "भाषा बदलें",
-  "help_fallback": "मैं भाषा, नियम, अंक और संस्कृति में मदद कर सकता हूँ। चुनें:"
+  "help_fallback": "मैं भाषा, नियम, अंक और संस्कृति में मदद कर सकता हूँ। चुनें:",
+  "help_short": "मदद?"
  },
  "nl": {
   "tagline": "Noem iets goeds waar niemand anders aan denkt.",
@@ -673,7 +685,8 @@
   "help_culture": "Mijn cultuur kiezen",
   "help_culture_a": "Druk op ⚙ om je culturen en je tegenstanders te kiezen.",
   "help_language": "Taal wijzigen",
-  "help_fallback": "Ik kan helpen met talen, regels, punten en culturen. Kies:"
+  "help_fallback": "Ik kan helpen met talen, regels, punten en culturen. Kies:",
+  "help_short": "Hulp?"
  },
  "ru": {
   "tagline": "Назовите верный ответ, который больше никому не придёт в голову.",
@@ -725,7 +738,8 @@
   "help_culture": "Выбрать мою культуру",
   "help_culture_a": "Нажмите ⚙, чтобы выбрать культуры и соперников.",
   "help_language": "Сменить язык",
-  "help_fallback": "Я могу помочь с языками, правилами, очками и культурами. Выберите:"
+  "help_fallback": "Я могу помочь с языками, правилами, очками и культурами. Выберите:",
+  "help_short": "Помощь?"
  },
  "tr": {
   "tagline": "Doğru ama kimsenin aklına gelmeyecek bir şey söyle.",
@@ -777,6 +791,7 @@
   "help_culture": "Kültürümü seç",
   "help_culture_a": "Kültürlerini ve rakiplerini seçmek için ⚙ düğmesine bas.",
   "help_language": "Dili değiştir",
-  "help_fallback": "Diller, kurallar, puanlar ve kültürler konusunda yardımcı olabilirim. Seç:"
+  "help_fallback": "Diller, kurallar, puanlar ve kültürler konusunda yardımcı olabilirim. Seç:",
+  "help_short": "Yardım?"
  }
 }

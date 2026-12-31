@@ -156,12 +156,28 @@ for (const id of ['help-open', 'help-bubble']) $(id).addEventListener('click', o
 $('help-close').addEventListener('click', closeHelp);
 $('help-panel').addEventListener('keydown', e => { if (e.key === 'Escape') closeHelp(); });
 
-// Three languages at a time, the visitor's own browser languages right after English.
+// One language at a time, the visitor's own browser languages right after English.
 const wanted = (navigator.languages || []).map(tag => /^zh/i.test(tag) ? (/hant|tw|hk|mo/i.test(tag) ? 'zh-Hant' : 'zh-Hans') : tag.slice(0, 2).toLowerCase()).filter(c => languages[c]);
 const greet = [...new Set(['en', ...wanted, 'es', 'zh-Hans', 'fr', 'it', 'pt', 'ar', 'hi', 'de', ...Object.keys(languages)])];
 let greeting = 0;
-const showGreeting = () => { $('help-bubble').replaceChildren(...greet.slice(greeting, greeting + 3).map(c => { const line = el('span', ui[c].help_bubble); line.lang = c; line.dir = 'auto'; return line; })); greeting = (greeting + 3) % greet.length; };
-showGreeting(); setInterval(showGreeting, 4000);
+const showGreeting = () => { const c = greet[greeting], word = el('span', ui[c].help_short); word.lang = c; word.dir = 'auto'; $('help-bubble').replaceChildren(word); greeting = (greeting + 1) % greet.length; };
+showGreeting(); setInterval(showGreeting, 2000);
+
+// ---- bouncing handle ----
+{ // Drifts behind the game and changes colour at each edge, like the old DVD screensaver.
+  const node = $('handle'), colors = ['#ff5d8f', '#ffd166', '#b59cff', '#4de3ff', '#ff9f5a', '#e8f1ff'], SPEED = 45;
+  let x = 40, y = 90, dx = 1, dy = 1, color = 0, last = performance.now();
+  const move = now => {
+    const step = SPEED * Math.min(.1, (now - last) / 1000), right = Math.max(0, innerWidth - node.offsetWidth), bottom = Math.max(0, innerHeight - node.offsetHeight);
+    last = now; x += dx * step; y += dy * step; let hit = false;
+    if (x <= 0 || x >= right) { dx = x <= 0 ? 1 : -1; x = Math.min(right, Math.max(0, x)); hit = true; }
+    if (y <= 0 || y >= bottom) { dy = y <= 0 ? 1 : -1; y = Math.min(bottom, Math.max(0, y)); hit = true; }
+    if (hit) node.style.color = colors[color = (color + 1) % colors.length];
+    node.style.transform = `translate(${x}px, ${y}px)`;
+    if (!reduced) requestAnimationFrame(move);
+  };
+  node.style.color = colors[0]; requestAnimationFrame(move);
+}
 
 // ---- dive ----
 function hud(total = state.total) {
