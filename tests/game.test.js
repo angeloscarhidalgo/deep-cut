@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -8,11 +8,13 @@ import { languageFinder } from '../public/find-language.js';
 import { rarity, MIN_PLAYERS } from '../core/rarity.js';
 import { makeScope, pickDaily } from '../core/scope.js';
 import { LANGUAGES } from '../data/languages.js';
-import { openDb, allPrompts, ESTIMATES } from '../server/db.js';
+import { openDb, prepare, allPrompts, ESTIMATES } from '../server/db.js';
 import { createGame, ROUND_MS, PREVIEW_MS } from '../server/game.js';
 import { createServer } from '../server/index.js';
 
-const db = await openDb();
+// TEST_DATABASE_URL runs the same tests on an empty Postgres server, as used online.
+const db = process.env.TEST_DATABASE_URL ? (await import('../server/postgres.js')).connect(process.env.TEST_DATABASE_URL) : await openDb();
+if (process.env.TEST_DATABASE_URL) { await prepare(db); after(() => db.close()); }
 let clock = Date.parse('2027-01-05T12:00:00Z');
 const game = createGame(db, { now: () => clock });
 const forms = (...list) => list.map(([answerId, text, regions = []]) => ({ answerId, text, regions }));

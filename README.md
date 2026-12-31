@@ -26,6 +26,12 @@ on a Mac, run `npm run review`. Elsewhere, start with `ADMIN_TOKEN=something-lon
 Docs: [feature status](docs/FEATURE_STATUS.md), [scoring](docs/REGIONAL_SCORING.md),
 [cultural content](docs/CULTURAL_RESEARCH.md), [Krillion audit](docs/REFERENCE_ANALYSIS.md).
 
+## Putting it online
+
+Runs on Vercel with any Postgres database. Connect a database that sets `DATABASE_URL` (and optionally
+`DATABASE_URL_UNPOOLED`), then deploy: the build creates the tables and adds new questions, and never changes player data.
+The review page stays locked unless `ADMIN_TOKEN` is set. To run the tests on an empty Postgres database: `TEST_DATABASE_URL=… npm test`.
+
 ## Licences
 
 - Code: MIT (`LICENSE`).

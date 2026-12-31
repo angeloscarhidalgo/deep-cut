@@ -1,4 +1,3 @@
-import { PGlite } from '@electric-sql/pglite';
 import { readFile, mkdir } from 'node:fs/promises';
 import { LANGUAGES } from '../data/languages.js';
 import { geoPrompts } from '../data/geo.js';
@@ -15,11 +14,15 @@ export const ESTIMATES = new Map(Object.entries(JSON.parse(await read('../data/f
   .flatMap(([pid, tiers]) => Object.entries(tiers).flatMap(([tier, keys]) => keys.map(k => [`${pid}.${k}`, tier]))));
 
 export async function openDb(dir) {
+  const { PGlite } = await import('@electric-sql/pglite');
   if (dir) await mkdir(dir, { recursive: true });
   const db = new PGlite(dir || undefined);
+  await prepare(db);
+  return db;
+}
+export async function prepare(db) {
   await db.exec(await read('../db/schema.sql'));
   await seed(db);
-  return db;
 }
 
 export async function allPrompts() {

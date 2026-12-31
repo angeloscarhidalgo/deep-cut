@@ -60,8 +60,10 @@ export function createGame(db, { now = () => Date.now() } = {}) {
         await tx.query('INSERT INTO daily_challenges VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [day, scope.key, await pick(`${day}|${scope.key}`)]);
         ids = (await one(tx, 'SELECT prompt_ids FROM daily_challenges WHERE day=$1 AND scope_key=$2', [day, scope.key])).prompt_ids;
       }
-      return view(tx, await one(tx, `INSERT INTO sessions(id,player_id,kind,day,lang,scope_key,scope_regions,player_regions,prompt_ids,started_at)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`, [randomUUID(), player, kind, day, lang, scope.key, scope.regions, identity, ids, new Date(now() + PREVIEW_MS).toISOString()]));
+      const created = await one(tx, `INSERT INTO sessions(id,player_id,kind,day,lang,scope_key,scope_regions,player_regions,prompt_ids,started_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT DO NOTHING RETURNING *`, [randomUUID(), player, kind, day, lang, scope.key, scope.regions, identity, ids, new Date(now() + PREVIEW_MS).toISOString()]);
+      // A double click can start the same daily twice at once: both get the one that was saved.
+      return view(tx, created || await one(tx, "SELECT * FROM sessions WHERE player_id=$1 AND day=$2 AND scope_key=$3 AND kind='daily'", [player, day, scope.key]));
     });
   }
 
@@ -85,8 +87,10 @@ export function createGame(db, { now = () => Date.now() } = {}) {
   }
 
   // Accepted wordings change only through review, so keep them in memory.
-  const cache = new Map();
+  // Other servers may review too, so refresh now and then.
+  const cache = new Map(); let cachedAt = Date.now();
   async function vocabulary(q, promptId, lang) {
+    if (Date.now() - cachedAt > 300000) { cache.clear(); cachedAt = Date.now(); }
     if (!cache.has(promptId)) cache.set(promptId, await rows(q, `SELECT f.answer_id AS "answerId", f.text, f.regions, a.canonical,
       COALESCE((SELECT array_agg(region) FROM answer_regions ar WHERE ar.answer_id=a.id), '{}') AS "answerRegions"
       FROM answer_forms f JOIN answers a ON a.id=f.answer_id WHERE a.prompt_id=$1 AND f.review_status<>'outdated'`, [promptId])

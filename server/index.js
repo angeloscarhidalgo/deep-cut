@@ -13,9 +13,11 @@ const FILES = { '/': ['index.html', 'text/html'], '/admin': ['admin.html', 'text
 const sha = s => createHash('sha256').update(s).digest();
 const HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'" };
 
-export function createServer(db, { adminToken = '', secureCookies = false } = {}) {
-  const game = createGame(db), salt = randomBytes(16).toString('hex');
-  return http.createServer(async (req, res) => {
+export const createServer = (db, options) => http.createServer(createHandler(db, options));
+/** address: finds the visitor's address, which only a trusted proxy may supply in a header. */
+export function createHandler(db, { adminToken = '', secureCookies = false, perMinute = 120, salt = randomBytes(16).toString('hex'), address = req => req.socket.remoteAddress } = {}) {
+  const game = createGame(db);
+  return async (req, res) => {
     const send = (status, body, extra = {}) => { res.writeHead(status, { ...HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra }); res.end(JSON.stringify(body)); };
     try {
       const path = new URL(req.url, 'http://x').pathname;
@@ -27,7 +29,7 @@ export function createServer(db, { adminToken = '', secureCookies = false } = {}
       if (req.method === 'GET' && path === '/api/config') return send(200, { languages: LANGUAGES });
       const isAdmin = path.startsWith('/api/admin/');
       const admin = adminToken && timingSafeEqual(sha(req.headers.authorization || ''), sha(`Bearer ${adminToken}`));
-      if (!await game.allow(sha(salt + req.socket.remoteAddress).toString('hex'), 120)) return send(429, { error: 'Too many requests. Wait a minute.' });
+      if (!await game.allow(sha(salt + address(req)).toString('hex'), perMinute)) return send(429, { error: 'Too many requests. Wait a minute.' });
       if (isAdmin && !admin) return send(404, { error: 'Not found.' });
       if (req.method === 'GET' && path === '/api/admin/reviews') return send(200, await game.reviews());
       if (req.method !== 'POST') return send(404, { error: 'Not found.' });
@@ -48,7 +50,7 @@ export function createServer(db, { adminToken = '', secureCookies = false } = {}
       if (e instanceof GameError) return send(e.status, { error: e.message });
       console.error(e); return send(500, { error: 'Something went wrong.' });
     }
-  });
+  };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
