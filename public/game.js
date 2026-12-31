@@ -41,6 +41,8 @@ function phase(name) {
   // Between questions the dark lifts, but keeps a little of how deep the whole dive has gone.
   if (name === 'preview') darken(state.total / state.size * .8); else if (name === 'intro' || name === 'done') darken(0);
   document.body.dataset.phase = name; scene.setPhase(name);
+  // The krill turns gold once a dive reaches the Abyss.
+  $('mascot').firstElementChild.src = `assets/${name !== 'intro' && state?.results.some(r => r.tier === 'abyss') ? 'krill-gold' : 'krill'}.svg`;
   $('intro').hidden = name !== 'intro';
   $('prompt-card').hidden = !['preview', 'answering'].includes(name);
   $('dock').hidden = !['preview', 'answering'].includes(name);
@@ -259,15 +261,20 @@ async function plunge(result, before) {
     requestAnimationFrame(frame);
   });
 }
+const replay = (id, name, ms = 700) => { const n = $(id); n.classList.remove(name); void n.offsetWidth; n.classList.add(name); setTimeout(() => n.classList.remove(name), ms); };
 function land(result, before) {
   phase('landed'); hud(); scene.target = state.total * 10; scene.moveCamera(state.total * 10 + 30, 500);
   const color = result.tier ? TIERS[result.tier][1] : '#8fa3c4'; document.documentElement.style.setProperty('--tier', color);
   $('land-icon').hidden = !result.tier; if (result.tier) { $('land-icon').src = `assets/${result.tier === 'abyss' ? 'krill-gold' : result.tier}.svg`; sound.event(result.tier); }
+  $('land-icon').style.visibility = result.tier === 'abyss' ? 'hidden' : ''; // the golden krill swims into its place
   $('land-tier').textContent = t(result.tier || 'miss');
   $('land-answer').textContent = result.tier ? (sameWord(result.raw, result.answer) ? `“${result.raw}”` : `“${result.raw}” → ${result.answer}`) : t('timeout');
-  $('land-points').textContent = `+${num(result.score)} · ${result.score * 10}m`;
+  $('land-points').replaceChildren(el('b', `+${num(result.score)}`), ` · ${result.score * 10}m`);
   $('land-note').textContent = result.tier ? evidence(result) : '';
-  if (result.score >= 60) scene.burst(color, 30);
+  if (result.score >= 60) { // Rare or better: flash, jolt and a burst. The best answer also slams the score.
+    scene.burst(color, result.score === 100 ? 60 : 30); replay('flash', 'on');
+    if (!reduced) replay('game', 'shake'); if (result.score === 100) { scene.goldLandAt = performance.now(); replay('score', 'slam'); if (!reduced) replay('mascot', 'celebrate', 1300); }
+  }
   $('btn-next').textContent = state.finished ? `${t('surface')} ▲` : `${t('descend')} ▼`; $('btn-next').focus();
 }
 const evidence = r => r.provisional ? t('provisional', { n: num(r.sample), needed: num(state.minPlayers) })
@@ -306,8 +313,9 @@ applyLanguage(); phase('intro');
 // On your own computer only: localhost:3060/?preview=abyss shows a landing without playing or scoring.
 const sample = new URLSearchParams(location.search).get('preview');
 if (TIERS[sample] && location.hostname === 'localhost') {
+  const from = Math.min(600, Math.max(0, Number(new URLSearchParams(location.search).get('from')) || 0)); // points already scored
   const result = { tier: sample, score: TIERS[sample][0], raw: 'PREVIEW', answer: 'PREVIEW', provisional: true, sample: 0 };
-  state = { idx: 0, size: 7, total: result.score, results: [result], minPlayers: 30, finished: true };
+  state = { idx: 0, size: 7, total: from + result.score, results: [result], minPlayers: 30, finished: true };
   $('btn-next').addEventListener('click', e => { e.stopImmediatePropagation(); location.href = location.pathname; }, true);
-  setTimeout(() => plunge(result, 0).then(() => land(result, 0)), 600);
+  setTimeout(() => plunge(result, from).then(() => land(result, from)), 600);
 }
