@@ -30,6 +30,7 @@ Docs: [feature status](docs/FEATURE_STATUS.md), [scoring](docs/REGIONAL_SCORING.
 
 Runs on Vercel with any Postgres database. Connect a database that sets `DATABASE_URL` (and optionally
 `DATABASE_URL_UNPOOLED`), then deploy: the build creates the tables and adds new questions, and never changes player data.
+The live game (https://deep-cut-seven.vercel.app) updates by itself whenever `main` changes on GitHub.
 The review page stays locked unless `ADMIN_TOKEN` is set. To run the tests on an empty Postgres database: `TEST_DATABASE_URL=… npm test`.
 
 ## Licences
