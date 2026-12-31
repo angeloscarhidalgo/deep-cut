@@ -6,7 +6,7 @@ import { openDb } from './db.js';
 import { createGame, GameError } from './game.js';
 import { LANGUAGES } from '../data/languages.js';
 
-const FILES = { '/': ['index.html', 'text/html'], '/admin': ['admin.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/find-language.js': ['find-language.js', 'text/javascript'], '/helper.js': ['helper.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'], '/admin.css': ['admin.css', 'text/css'], '/admin.js': ['admin.js', 'text/javascript'], '/ui.json': ['ui.json', 'application/json'],
+const FILES = { '/': ['index.html', 'text/html'], '/admin': ['admin.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/find-language.js': ['find-language.js', 'text/javascript'], '/helper.js': ['helper.js', 'text/javascript'], '/music.js': ['music.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'], '/admin.css': ['admin.css', 'text/css'], '/admin.js': ['admin.js', 'text/javascript'], '/ui.json': ['ui.json', 'application/json'],
   '/ocean/ocean.js': ['ocean/ocean.js', 'text/javascript'], '/ocean/seascape.js': ['ocean/seascape.js', 'text/javascript'], '/ocean/sound.js': ['ocean/sound.js', 'text/javascript'],
   '/assets/vt323.woff2': ['assets/vt323-latin-400-normal.woff2', 'font/woff2'],
   ...Object.fromEntries(['krill', 'krill-gold', 'plankton', 'schooler', 'rare', 'deepcut', 'bubble'].map(n => [`/assets/${n}.svg`, [`assets/${n}.svg`, 'image/svg+xml']])) };

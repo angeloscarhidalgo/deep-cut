@@ -1,5 +1,6 @@
 import { Ocean, easeInOut, easeOut } from './ocean/ocean.js';
 import { Sound } from './ocean/sound.js';
+import { Music } from './music.js';
 import { languageFinder } from './find-language.js';
 import { createHelper } from './helper.js';
 
@@ -15,6 +16,14 @@ const save = () => { try { localStorage.setItem('deepcut.prefs', JSON.stringify(
 let lang = languages[prefs.lang] ? prefs.lang : 'en';
 let state = null, ticker = null, busy = false, queuedLang = null, undoTimer = null;
 const scene = new Ocean($('ocean'), $('mascot')), sound = new Sound();
+// Browsers only allow sound after the first tap or key press, so the music waits for one.
+let music = null;
+async function startMusic() {
+  if (prefs.muted) return;
+  await sound.init(); if (sound.ac?.state !== 'running') return;
+  if (!music) { music = new Music(sound.ac, sound.master); music.start(); }
+}
+for (const type of ['pointerup', 'keydown']) addEventListener(type, startMusic);
 sound.muted = !!prefs.muted; $('mute').setAttribute('aria-pressed', String(!!prefs.muted));
 
 const num = n => new Intl.NumberFormat(lang).format(n);
@@ -181,7 +190,7 @@ showGreeting(); setInterval(showGreeting, 2000);
 
 // ---- dive ----
 function hud(total = state.total) {
-  $('score').textContent = num(Math.round(total)); $('depth').textContent = `${Math.round(total * 10)}m`;
+  $('score').textContent = num(Math.round(total)); $('depth').textContent = `${Math.round(total * 10)}m`; music?.depth(total * 10);
   $('dots').replaceChildren(...Array.from({ length: state.size }, (_, i) => {
     const d = el('i'), r = state.results[i];
     if (r) { d.className = 'done'; if (r.tier) d.style.setProperty('--c', TIERS[r.tier][1]); } else if (i === state.idx) d.className = 'now';
@@ -260,6 +269,7 @@ function land(result, before) {
 const evidence = r => r.provisional ? t('provisional', { n: num(r.sample), needed: num(state.minPlayers) })
   : t('real', { pct: num(Math.max(0.1, Math.round(r.share * 1000) / 10)), n: num(r.sample) });
 function finish() {
+  music?.depth(0);
   clearInterval(ticker); sound.event('surface'); phase('done'); scene.moveCamera(-45, 3000, easeOut);
   $('total').textContent = `${num(state.total)} / ${num(state.size * 100)}`; $('end-pool').textContent = poolText(state); $('share-status').textContent = '';
   $('chart').replaceChildren(...state.results.map(r => { const i = el('i'); i.style.setProperty('--d', `${Math.max(3, Math.min(96, r.score))}%`); i.style.setProperty('--c', r.tier ? TIERS[r.tier][1] : '#43556b'); return i; }));
@@ -281,7 +291,7 @@ $('lang-form').addEventListener('submit', e => { e.preventDefault(); const code 
 $('primary').addEventListener('change', () => { mine().primary = $('primary').value; save(); syncSetup(); });
 document.querySelectorAll('[name=mode]').forEach(r => r.addEventListener('change', () => { mine().mode = r.value; save(); syncSetup(); }));
 for (const id of ['summary', 'open-setup']) $(id).addEventListener('click', () => { if ($('intro').hidden) phase('intro'); $('setup').showModal(); });
-$('mute').addEventListener('click', () => { prefs.muted = !prefs.muted; save(); sound.mute(prefs.muted); $('mute').setAttribute('aria-pressed', String(prefs.muted)); });
+$('mute').addEventListener('click', () => { prefs.muted = !prefs.muted; save(); sound.mute(prefs.muted); startMusic(); $('mute').setAttribute('aria-pressed', String(prefs.muted)); });
 $('btn-start').addEventListener('click', () => begin(false));
 for (const id of ['btn-practice', 'btn-again']) $(id).addEventListener('click', () => begin(true));
 $('answer-form').addEventListener('submit', e => { e.preventDefault(); if ($('answer').value.trim() && !$('answer').disabled) submit(false); });
