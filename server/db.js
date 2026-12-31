@@ -85,6 +85,8 @@ async function seed(db) {
   if ((await db.query('SELECT 1 FROM loaded_content WHERE fingerprint=$1', [fingerprint])).rows.length) return;
   await db.transaction(async tx => {
     const q = (sql, args) => tx.query(sql, args);
+    // Small batches: one list with every wording needs more memory than a small hosted database has.
+    const batches = async (sql, rows) => { for (let i = 0; i < rows.length; i += 5000) await q(sql, [JSON.stringify(rows.slice(i, i + 5000))]); };
     for (const [code, l] of Object.entries(LANGUAGES)) {
       await q('INSERT INTO languages VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [code, l.name, !!l.rtl]);
       for (const r of l.regions) {
@@ -107,14 +109,14 @@ async function seed(db) {
         for (const f of a.forms) forms.push({ answer_id: id, text: f.text, regions: f.regions, source_id: f.source || null, origin: f.origin, confidence: f.confidence });
       }
     }
-    await q(`INSERT INTO answers SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(id text, prompt_id text, canonical text) ON CONFLICT DO NOTHING`, [JSON.stringify(answers)]);
-    await q(`INSERT INTO answer_regions SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(answer_id text, region text) ON CONFLICT DO NOTHING`, [JSON.stringify(answerRegions)]);
-    await q(`INSERT INTO answer_forms(answer_id,text,regions,source_id,origin,confidence,review_status)
+    await batches(`INSERT INTO answers SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(id text, prompt_id text, canonical text) ON CONFLICT DO NOTHING`, answers);
+    await batches(`INSERT INTO answer_regions SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(answer_id text, region text) ON CONFLICT DO NOTHING`, answerRegions);
+    await batches(`INSERT INTO answer_forms(answer_id,text,regions,source_id,origin,confidence,review_status)
       SELECT answer_id,text,ARRAY(SELECT jsonb_array_elements_text(regions)),source_id,origin,confidence,'unreviewed'
-      FROM jsonb_to_recordset($1::jsonb) AS x(answer_id text, text text, regions jsonb, source_id text, origin text, confidence text) ON CONFLICT DO NOTHING`, [JSON.stringify(forms)]);
+      FROM jsonb_to_recordset($1::jsonb) AS x(answer_id text, text text, regions jsonb, source_id text, origin text, confidence text) ON CONFLICT DO NOTHING`, forms);
     // Guesses that waited for review and are now in a sourced list no longer need a decision.
-    await q(`UPDATE review_queue SET status='approved', decided_note='Added from a sourced list', decided_at=now() FROM jsonb_to_recordset($1::jsonb) AS x(prompt_id text, norm text)
-      WHERE review_queue.status='pending' AND review_queue.prompt_id=x.prompt_id AND review_queue.norm=x.norm`, [JSON.stringify(listed)]);
+    await batches(`UPDATE review_queue SET status='approved', decided_note='Added from a sourced list', decided_at=now() FROM jsonb_to_recordset($1::jsonb) AS x(prompt_id text, norm text)
+      WHERE review_queue.status='pending' AND review_queue.prompt_id=x.prompt_id AND review_queue.norm=x.norm`, listed);
     // Words Dominicans submitted to AsíHablamos that nothing else confirms: a person decides, not the game.
     for (const { prompt, region, words } of pending) await q(`INSERT INTO review_queue(prompt_id,norm,raw,scope_key,player_regions,players)
       SELECT $1, x.norm, x.raw, $2, ARRAY[$3], 0 FROM jsonb_to_recordset($4::jsonb) AS x(norm text, raw text) ON CONFLICT DO NOTHING`,
