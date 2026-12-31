@@ -1,0 +1,196 @@
+import { Ocean, easeInOut, easeOut } from './ocean/ocean.js';
+import { Sound } from './ocean/sound.js';
+
+const $ = id => document.getElementById(id);
+const [ui, { languages }] = await Promise.all(['ui.json', 'api/config'].map(u => fetch(u).then(r => r.json())));
+const TIERS = { plankton: [10, '#8fa3c4', '🫧'], schooler: [30, '#4de3ff', '🐟'], rare: [60, '#ff7a7a', '🦑'], deepcut: [85, '#b59cff', '🏮'], abyss: [100, '#ffd166', '🌟'] };
+const DROP = { plankton: 2600, schooler: 2800, rare: 3200, deepcut: 3800, abyss: 4300 };
+const ROUND_MS = 25000, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefs = { byLang: {}, ...(() => { try { return JSON.parse(localStorage.getItem('deepcut.prefs')); } catch { return null; } })() };
+const save = () => { try { localStorage.setItem('deepcut.prefs', JSON.stringify(prefs)); } catch { /* storage unavailable */ } };
+
+function detect() {
+  for (const tag of navigator.languages || []) {
+    if (/^zh/i.test(tag)) return /hant|tw|hk|mo/i.test(tag) ? 'zh-Hant' : 'zh-Hans';
+    const base = tag.slice(0, 2).toLowerCase();
+    if (languages[base]) return base;
+  }
+  return 'en';
+}
+let lang = languages[prefs.lang] ? prefs.lang : detect();
+let state = null, ticker = null, busy = false;
+const scene = new Ocean($('ocean'), $('mascot')), sound = new Sound();
+sound.muted = !!prefs.muted; $('mute').setAttribute('aria-pressed', String(!!prefs.muted));
+
+const num = n => new Intl.NumberFormat(lang).format(n);
+const t = (key, vars = {}) => ui[lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+const regionName = c => new Intl.DisplayNames([lang], { type: 'region' }).of(c);
+const listRegions = codes => new Intl.ListFormat(lang).format(codes.map(regionName));
+const mine = () => prefs.byLang[lang] ??= { regions: [], primary: null, mode: 'language' };
+const poolText = s => t('pool', { pool: s.pool || t('language') });
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+const sameWord = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+function phase(name) {
+  document.body.dataset.phase = name; scene.setPhase(name);
+  $('intro').hidden = name !== 'intro';
+  $('prompt-card').hidden = !['preview', 'answering'].includes(name);
+  $('dock').hidden = !['preview', 'answering'].includes(name);
+  $('falling').hidden = name !== 'plunge'; if (name !== 'plunge') $('ladder').replaceChildren();
+  $('landing').hidden = $('btn-next').hidden = name !== 'landed';
+  $('results').hidden = name !== 'done';
+}
+async function api(path, body) {
+  const r = await fetch('api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+async function run(fn) {
+  if (busy) return; busy = true; $('error').textContent = '';
+  try { await fn(); } catch (e) { $('error').textContent = e.message; } finally { busy = false; }
+}
+
+// ---- setup ----
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = languages[lang].rtl ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
+  document.querySelectorAll('[data-label]').forEach(n => n.setAttribute('aria-label', t(n.dataset.label)));
+  $('answer').placeholder = t('placeholder'); $('answer').setAttribute('aria-label', t('placeholder'));
+  $('regions').replaceChildren(...languages[lang].regions.map(code => {
+    const label = el('label'), input = el('input');
+    input.type = 'checkbox'; input.value = code; input.checked = mine().regions.includes(code);
+    input.addEventListener('change', () => {
+      const m = mine();
+      m.regions = input.checked ? [...m.regions, code] : m.regions.filter(r => r !== code);
+      if (!m.regions.includes(m.primary)) m.primary = m.regions[0] || null;
+      if (!m.regions.length) m.mode = 'language';
+      else if (input.checked && m.regions.length === 1) m.mode = 'single';
+      else if (m.regions.length < 2 && m.mode === 'multi') m.mode = 'single';
+      save(); syncSetup();
+    });
+    label.append(input, el('span', regionName(code))); return label;
+  }));
+  syncSetup();
+}
+function syncSetup() {
+  const m = mine();
+  $('primary-row').hidden = m.regions.length < 2;
+  $('primary').replaceChildren(...m.regions.map(c => new Option(regionName(c), c))); $('primary').value = m.primary;
+  document.querySelectorAll('[name=mode]').forEach(r => {
+    r.disabled = (r.value === 'single' && !m.regions.length) || (r.value === 'multi' && m.regions.length < 2);
+    r.checked = r.value === m.mode;
+  });
+  const who = m.mode === 'single' ? regionName(m.primary) : m.mode === 'multi' ? listRegions(m.regions) : t('language');
+  $('summary').textContent = `${languages[lang].name} · ${who} ⚙`;
+}
+
+// ---- dive ----
+function hud(total = state.total) {
+  $('score').textContent = num(Math.round(total)); $('depth').textContent = `${Math.round(total * 10)}m`;
+  $('dots').replaceChildren(...Array.from({ length: state.size }, (_, i) => {
+    const d = el('i'), r = state.results[i];
+    if (r) { d.className = 'done'; if (r.tier) d.style.setProperty('--c', TIERS[r.tier][1]); } else if (i === state.idx) d.className = 'now';
+    return d;
+  }));
+}
+const begin = practice => { sound.init(); return run(async () => {
+  state = await api('start', { lang, ...mine(), practice });
+  if (state.finished) return finish();
+  if (!state.prompt) state = await api('next', { session: state.session });
+  sound.event('begin'); showPrompt();
+}); };
+function showPrompt() {
+  $('progress').textContent = `${state.idx + 1} / ${state.size}`;
+  $('prompt').textContent = state.prompt; $('pool').textContent = poolText(state);
+  $('answer').value = ''; $('answer').disabled = true; $('notice').textContent = ''; document.body.classList.remove('hot');
+  phase('preview'); hud(); scene.roundIndex = state.idx; scene.round(state.total * 10);
+  const opens = performance.now() + state.previewMs, closes = opens + state.remainingMs, idx = state.idx;
+  let open = false, last = 99;
+  clearInterval(ticker);
+  const tick = () => {
+    const now = performance.now();
+    if (now < opens) { $('timer').textContent = num(Math.ceil((opens - now) / 1000)); $('bar').style.width = '100%'; return; }
+    // Small delay so the server has opened the window too.
+    if (!open && now > opens + 60) { open = true; $('answer').disabled = false; phase('answering'); $('answer').focus(); }
+    const left = Math.max(0, closes - now), s = Math.ceil(left / 1000);
+    $('timer').textContent = num(s); $('bar').style.width = `${left / ROUND_MS * 100}%`; document.body.classList.toggle('hot', left < 5000);
+    if (s !== last) { last = s; if (s <= 3 && s > 0) sound.event('tick'); }
+    if (!left && !busy && state.idx === idx && open) submit(true);
+  };
+  tick(); ticker = setInterval(tick, 100);
+}
+const submit = timeout => run(async () => {
+  const before = state.total;
+  const r = await api('answer', { session: state.session, idx: state.idx, text: $('answer').value, timeout });
+  if (r.status === 'unknown') { sound.event('reject'); $('notice').textContent = t('wrong'); $('answer').select(); return; }
+  if (r.status === 'correction') { sound.event('tier'); $('notice').textContent = `“${$('answer').value}” → “${r.text}” · ${t('confirm')}`; $('answer').value = r.text; return; }
+  clearInterval(ticker); document.body.classList.remove('hot');
+  state = r.state; const result = state.results.at(-1);
+  if (r.status === 'stale') { if (state.finished) return finish(); state = await api('next', { session: state.session }); return showPrompt(); }
+  sound.event('submit');
+  if (result.tier) await plunge(result, before); else sound.event('miss');
+  land(result, before);
+});
+async function plunge(result, before) {
+  document.documentElement.style.setProperty('--tier', TIERS[result.tier][1]);
+  phase('plunge'); $('falling').textContent = result.raw;
+  $('ladder').replaceChildren(...Object.entries(TIERS).map(([id, [score, color]]) => {
+    const line = el('div', null, 'tier-line'); line.dataset.score = score; line.style.setProperty('--c', color); line.append(el('span', `${t(id)} · ${num(score)}`)); return line;
+  }));
+  sound.event('sink'); const start = performance.now(), length = reduced ? 1 : DROP[result.tier];
+  await new Promise(done => {
+    const frame = now => {
+      const p = Math.min(1, (now - start) / length), e = easeInOut(p);
+      scene.drop(before * 10, result, p);
+      const sway = reduced ? 0 : Math.sin(p * 16) * (1 - p) * 16;
+      $('falling').style.left = `calc(50% + ${sway}px)`; $('falling').style.top = `${scene.layout().height / 2 - 60}px`;
+      for (const line of $('ladder').children) if (!line.classList.contains('active') && e * result.score >= line.dataset.score - .5) { line.classList.add('active'); sound.event('tier'); }
+      hud(before + result.score * e);
+      if (p < 1) requestAnimationFrame(frame); else done();
+    };
+    requestAnimationFrame(frame);
+  });
+}
+function land(result, before) {
+  phase('landed'); hud(); scene.target = state.total * 10; scene.moveCamera(state.total * 10 + 30, 500);
+  const color = result.tier ? TIERS[result.tier][1] : '#8fa3c4'; document.documentElement.style.setProperty('--tier', color);
+  $('land-icon').hidden = !result.tier; if (result.tier) { $('land-icon').src = `assets/${result.tier === 'abyss' ? 'krill-gold' : result.tier}.svg`; sound.event(result.tier); }
+  $('land-tier').textContent = t(result.tier || 'miss');
+  $('land-answer').textContent = result.tier ? (sameWord(result.raw, result.answer) ? `“${result.raw}”` : `“${result.raw}” → ${result.answer}`) : t('timeout');
+  $('land-points').textContent = `+${num(result.score)} · ${result.score * 10}m`;
+  $('land-note').textContent = result.tier ? evidence(result) : '';
+  if (result.score >= 60) scene.burst(color, 30);
+  $('btn-next').textContent = state.finished ? `${t('surface')} ▲` : `${t('descend')} ▼`; $('btn-next').focus();
+}
+const evidence = r => r.provisional ? t('provisional', { n: num(r.sample), needed: num(state.minPlayers) })
+  : t('real', { pct: num(Math.max(0.1, Math.round(r.share * 1000) / 10)), n: num(r.sample) });
+function finish() {
+  clearInterval(ticker); sound.event('surface'); phase('done'); scene.moveCamera(-45, 3000, easeOut);
+  $('total').textContent = `${num(state.total)} / ${num(state.size * 100)}`; $('end-pool').textContent = poolText(state); $('share-status').textContent = '';
+  $('chart').replaceChildren(...state.results.map(r => { const i = el('i'); i.style.setProperty('--d', `${Math.max(3, Math.min(96, r.score))}%`); i.style.setProperty('--c', r.tier ? TIERS[r.tier][1] : '#43556b'); return i; }));
+  $('recap').replaceChildren(...state.results.map(r => {
+    const li = el('li', r.prompt), s = el('strong', r.tier ? `${r.raw} · ${t(r.tier)} · ${num(r.score)}` : `✗ ${num(0)}`); s.style.color = r.tier ? TIERS[r.tier][1] : ''; li.append(el('br'), s);
+    if (r.tier) li.append(el('small', evidence(r))); return li;
+  }));
+  $('results').scrollTop = 0; $('results').focus();
+}
+async function share() {
+  const text = `Deep Cut ${state.day} (${state.scopeKey})\n${state.results.map(r => r.tier ? TIERS[r.tier][2] : '⬛').join('')} ${state.total}${state.provisional ? '*' : ''} · ${state.total * 10}m`;
+  try { await navigator.clipboard.writeText(text); $('share-status').textContent = t('copied'); } catch { $('share-status').textContent = text; }
+}
+
+for (const [code, l] of Object.entries(languages)) { const o = new Option(l.name, code); o.lang = code; $('lang').append(o); }
+$('lang').value = lang;
+$('lang').addEventListener('change', () => { lang = prefs.lang = $('lang').value; save(); applyLanguage(); if (state) phase('intro'); });
+$('primary').addEventListener('change', () => { mine().primary = $('primary').value; save(); syncSetup(); });
+document.querySelectorAll('[name=mode]').forEach(r => r.addEventListener('change', () => { mine().mode = r.value; save(); syncSetup(); }));
+for (const id of ['summary', 'open-setup']) $(id).addEventListener('click', () => { if ($('intro').hidden) phase('intro'); $('setup').showModal(); });
+$('mute').addEventListener('click', () => { prefs.muted = !prefs.muted; save(); sound.mute(prefs.muted); $('mute').setAttribute('aria-pressed', String(prefs.muted)); });
+$('btn-start').addEventListener('click', () => begin(false));
+for (const id of ['btn-practice', 'btn-again']) $(id).addEventListener('click', () => begin(true));
+$('answer-form').addEventListener('submit', e => { e.preventDefault(); if ($('answer').value.trim() && !$('answer').disabled) submit(false); });
+$('btn-next').addEventListener('click', () => run(async () => { if (state.finished) return finish(); state = await api('next', { session: state.session }); sound.event('begin'); showPrompt(); }));
+$('btn-share').addEventListener('click', share);
+applyLanguage(); phase('intro');

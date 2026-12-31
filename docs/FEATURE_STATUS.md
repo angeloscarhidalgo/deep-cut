@@ -1,0 +1,10 @@
+# Feature status
+
+**Working and tested:** 7-question daily and practice rounds, 3-second preview, two-step typo correction, depth tiers, ocean scene and sound, server-side timer and scoring, 15 interface languages with right-to-left Arabic,
+multiple cultures per player, three competition modes, provisional and real-count rarity, unknown-answer queue, review page.
+
+**Partly done:** native review (tools exist; one Dominican reviewer lined up, nobody for other varieties); regional words (some regions have no list yet);
+the review page has no automated browser test.
+
+**Not started:** accounts and friends, multiplayer, archive, themed packs, streaks, contributor reputation, question editing,
+Supabase and Vercel deployment, monitoring and backups.

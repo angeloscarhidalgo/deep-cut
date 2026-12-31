@@ -1,0 +1,10 @@
+{
+  "name": "deep-cut",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server/index.js", "review": "node scripts/review.js", "test": "node --test tests/*.test.js" },
+  "dependencies": { "@electric-sql/pglite": "^0.6.4" }
+}

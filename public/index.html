@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050a14">
+  <title>Deep Cut</title>
+  <link rel="icon" href="assets/krill.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body class="dive" data-phase="intro">
+  <main id="game">
+    <canvas id="ocean" aria-hidden="true"></canvas>
+    <div class="crt" aria-hidden="true"></div>
+    <div class="corner"><button id="mute" class="square" aria-label="Sound" aria-pressed="false">♪</button><button id="open-setup" class="square" data-label="setup">⚙</button></div>
+    <header class="hero" id="hero"><h1>DEEP CUT</h1><p data-i18n="daily"></p></header>
+    <div class="hud"><div class="pod"><span data-i18n="depth"></span><strong id="depth" dir="ltr">0m</strong></div><div id="dots" class="dots" aria-hidden="true"></div><div class="pod"><span data-i18n="score"></span><strong id="score">0</strong></div></div>
+    <button id="mascot" class="mascot" tabindex="-1" aria-hidden="true"><img src="assets/krill.svg" alt=""></button>
+    <section id="prompt-card" class="card" aria-live="polite" hidden><p class="eyebrow" id="progress" dir="ltr"></p><h2 id="prompt"></h2><p id="pool" class="hint"></p></section>
+    <div id="falling" class="falling" hidden></div><div id="ladder" aria-hidden="true"></div>
+    <section id="landing" class="landing" aria-live="polite" hidden><img id="land-icon" alt=""><p id="land-tier"></p><h2 id="land-answer"></h2><p id="land-points" dir="ltr"></p><p id="land-note"></p></section>
+    <section id="intro" class="intro"><p class="lead" data-i18n="tagline"></p><ul><li data-i18n="rule1"></li><li data-i18n="rule2"></li><li data-i18n="rule3"></li></ul>
+      <button id="summary" class="summary"></button>
+      <button id="btn-start" class="big" data-i18n="start"></button><button id="btn-practice" class="quiet" data-i18n="practice"></button>
+      <p class="credit"><span data-i18n="queued"></span><br><bdi lang="en" dir="ltr">Free and open source. Word lists: Wiktionary, CC BY-SA 4.0.</bdi></p></section>
+    <div id="dock" class="dock" hidden><p id="notice" role="status"></p><form id="answer-form" autocomplete="off"><div class="timer" id="timer" role="timer"></div><input id="answer" type="text" maxlength="80" autocapitalize="none" spellcheck="false" enterkeyhint="send"><button class="pink" data-i18n="submit"></button></form><div class="bar"><i id="bar"></i></div></div>
+    <button id="btn-next" class="big next" hidden></button>
+    <section id="results" class="results" tabindex="-1" hidden><h2 data-i18n="final"></h2><p class="total"><bdi id="total" dir="ltr"></bdi></p><p id="end-pool" class="hint"></p><div id="chart" class="chart" aria-hidden="true"></div><ol id="recap"></ol><div class="actions"><button id="btn-share" class="big" data-i18n="share"></button><button id="btn-again" class="quiet" data-i18n="practice"></button></div><p id="share-status" role="status"></p></section>
+    <p id="error" role="alert"></p>
+  </main>
+  <dialog id="setup" aria-labelledby="setup-title"><form method="dialog"><button class="square close" aria-label="×">×</button></form>
+    <h2 id="setup-title" data-i18n="setup"></h2><select id="lang" data-label="language_label"></select>
+    <fieldset><legend data-i18n="regions"></legend><div id="regions" class="chips"></div></fieldset>
+    <label id="primary-row" class="row"><span data-i18n="primary"></span><select id="primary"></select></label>
+    <fieldset><legend data-i18n="scope"></legend><label class="radio"><input type="radio" name="mode" value="single"><span data-i18n="single"></span></label><label class="radio"><input type="radio" name="mode" value="multi"><span data-i18n="multi"></span></label><label class="radio"><input type="radio" name="mode" value="language"><span data-i18n="language"></span></label></fieldset>
+  </dialog>
+</body>
+</html>

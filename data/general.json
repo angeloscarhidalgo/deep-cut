@@ -1,0 +1,1050 @@
+{
+ "en": [
+  {
+   "concept": "fruit",
+   "text": "Name a fruit.",
+   "answers": [
+    [ "apple"
+    ],
+    [ "banana"
+    ],
+    [ "orange"
+    ],
+    [ "strawberry"
+    ],
+    [ "grape"
+    ],
+    [ "mango"
+    ],
+    [ "pineapple"
+    ],
+    [ "watermelon"
+    ],
+    [ "peach"
+    ],
+    [ "pear"
+    ],
+    [ "cherry"
+    ],
+    [ "blueberry"
+    ],
+    [ "kiwi"
+    ],
+    [ "lemon"
+    ],
+    [ "plum"
+    ],
+    [ "papaya"
+    ],
+    [ "pomegranate"
+    ],
+    [ "lychee", "litchi"
+    ],
+    [ "guava"
+    ],
+    [ "persimmon"
+    ],
+    [ "durian"
+    ],
+    [ "rambutan"
+    ],
+    [ "jackfruit"
+    ],
+    [ "quince"
+    ],
+    [ "feijoa"
+    ],
+    [ "soursop"
+    ],
+    [ "starfruit", "carambola"
+    ]
+   ]
+  },
+  {
+   "concept": "planet",
+   "text": "Name a planet or dwarf planet in our solar system.",
+   "answers": [
+    [ "Mars"
+    ],
+    [ "Earth"
+    ],
+    [ "Jupiter"
+    ],
+    [ "Saturn"
+    ],
+    [ "Venus"
+    ],
+    [ "Mercury"
+    ],
+    [ "Neptune"
+    ],
+    [ "Uranus"
+    ],
+    [ "Pluto"
+    ],
+    [ "Ceres"
+    ],
+    [ "Eris"
+    ],
+    [ "Haumea"
+    ],
+    [ "Makemake"
+    ]
+   ]
+  },
+  {
+   "concept": "instrument",
+   "text": "Name a musical instrument.",
+   "answers": [
+    [ "guitar"
+    ],
+    [ "piano"
+    ],
+    [ "drums", "drum"
+    ],
+    [ "violin"
+    ],
+    [ "flute"
+    ],
+    [ "trumpet"
+    ],
+    [ "saxophone", "sax"
+    ],
+    [ "cello"
+    ],
+    [ "clarinet"
+    ],
+    [ "harp"
+    ],
+    [ "bass"
+    ],
+    [ "ukulele"
+    ],
+    [ "trombone"
+    ],
+    [ "harmonica"
+    ],
+    [ "tuba"
+    ],
+    [ "accordion"
+    ],
+    [ "banjo"
+    ],
+    [ "oboe"
+    ],
+    [ "xylophone"
+    ],
+    [ "bassoon"
+    ],
+    [ "french horn"
+    ],
+    [ "viola"
+    ],
+    [ "mandolin"
+    ],
+    [ "bagpipes", "bagpipe"
+    ],
+    [ "sitar"
+    ],
+    [ "didgeridoo"
+    ],
+    [ "theremin"
+    ],
+    [ "kalimba"
+    ],
+    [ "oud"
+    ],
+    [ "erhu"
+    ],
+    [ "glockenspiel"
+    ],
+    [ "marimba"
+    ],
+    [ "tambourine"
+    ],
+    [ "triangle"
+    ]
+   ]
+  },
+  {
+   "concept": "bone",
+   "text": "Name a bone in the human body.",
+   "answers": [
+    [ "femur"
+    ],
+    [ "skull", "cranium"
+    ],
+    [ "rib"
+    ],
+    [ "tibia"
+    ],
+    [ "humerus"
+    ],
+    [ "spine", "vertebra"
+    ],
+    [ "fibula"
+    ],
+    [ "radius"
+    ],
+    [ "ulna"
+    ],
+    [ "pelvis"
+    ],
+    [ "clavicle", "collarbone"
+    ],
+    [ "sternum"
+    ],
+    [ "patella", "kneecap"
+    ],
+    [ "scapula", "shoulder blade"
+    ],
+    [ "jaw", "mandible"
+    ],
+    [ "coccyx", "tailbone"
+    ],
+    [ "sacrum"
+    ],
+    [ "phalanx", "phalanges"
+    ],
+    [ "metacarpal"
+    ],
+    [ "metatarsal"
+    ],
+    [ "stapes", "stirrup"
+    ],
+    [ "hyoid"
+    ],
+    [ "talus"
+    ],
+    [ "calcaneus", "heel bone"
+    ],
+    [ "scaphoid"
+    ],
+    [ "incus"
+    ],
+    [ "malleus"
+    ],
+    [ "sphenoid"
+    ],
+    [ "ethmoid"
+    ],
+    [ "vomer"
+    ],
+    [ "maxilla"
+    ],
+    [ "zygomatic"
+    ],
+    [ "lunate"
+    ],
+    [ "cuboid"
+    ]
+   ]
+  },
+  {
+   "concept": "dog",
+   "text": "Name a breed of dog.",
+   "answers": [
+    [ "golden retriever"
+    ],
+    [ "labrador", "lab", "labrador retriever"
+    ],
+    [ "german shepherd"
+    ],
+    [ "poodle"
+    ],
+    [ "bulldog"
+    ],
+    [ "beagle"
+    ],
+    [ "chihuahua"
+    ],
+    [ "husky", "siberian husky"
+    ],
+    [ "pug"
+    ],
+    [ "dachshund"
+    ],
+    [ "rottweiler"
+    ],
+    [ "pit bull", "pitbull"
+    ],
+    [ "corgi"
+    ],
+    [ "boxer"
+    ],
+    [ "border collie"
+    ],
+    [ "shih tzu"
+    ],
+    [ "great dane"
+    ],
+    [ "doberman"
+    ],
+    [ "dalmatian"
+    ],
+    [ "yorkshire terrier", "yorkie"
+    ],
+    [ "shiba inu"
+    ],
+    [ "bernese mountain dog"
+    ],
+    [ "greyhound"
+    ],
+    [ "saint bernard"
+    ],
+    [ "akita"
+    ],
+    [ "basset hound"
+    ],
+    [ "bloodhound"
+    ],
+    [ "whippet"
+    ],
+    [ "samoyed"
+    ],
+    [ "vizsla"
+    ],
+    [ "weimaraner"
+    ],
+    [ "basenji"
+    ],
+    [ "borzoi"
+    ],
+    [ "xoloitzcuintli", "xolo"
+    ],
+    [ "komondor"
+    ],
+    [ "puli"
+    ],
+    [ "otterhound"
+    ]
+   ]
+  },
+  {
+   "concept": "element",
+   "text": "Name a chemical element.",
+   "answers": [
+    [ "oxygen"
+    ],
+    [ "hydrogen"
+    ],
+    [ "carbon"
+    ],
+    [ "gold"
+    ],
+    [ "iron"
+    ],
+    [ "helium"
+    ],
+    [ "nitrogen"
+    ],
+    [ "sodium"
+    ],
+    [ "silver"
+    ],
+    [ "copper"
+    ],
+    [ "calcium"
+    ],
+    [ "neon"
+    ],
+    [ "lithium"
+    ],
+    [ "uranium"
+    ],
+    [ "potassium"
+    ],
+    [ "chlorine"
+    ],
+    [ "mercury"
+    ],
+    [ "aluminum", "aluminium"
+    ],
+    [ "zinc"
+    ],
+    [ "lead"
+    ],
+    [ "sulfur", "sulphur"
+    ],
+    [ "magnesium"
+    ],
+    [ "platinum"
+    ],
+    [ "titanium"
+    ],
+    [ "silicon"
+    ],
+    [ "argon"
+    ],
+    [ "plutonium"
+    ],
+    [ "phosphorus"
+    ],
+    [ "tin"
+    ],
+    [ "iodine"
+    ],
+    [ "fluorine"
+    ],
+    [ "cobalt"
+    ],
+    [ "nickel"
+    ],
+    [ "xenon"
+    ],
+    [ "krypton"
+    ],
+    [ "radon"
+    ],
+    [ "tungsten"
+    ],
+    [ "bismuth"
+    ],
+    [ "gallium"
+    ],
+    [ "osmium"
+    ],
+    [ "hafnium"
+    ],
+    [ "ytterbium"
+    ],
+    [ "dysprosium"
+    ],
+    [ "praseodymium"
+    ],
+    [ "rhenium"
+    ]
+   ]
+  },
+  {
+   "concept": "ball_sport",
+   "text": "Name a sport played with a ball.",
+   "answers": [
+    [ "soccer", "football"
+    ],
+    [ "basketball"
+    ],
+    [ "baseball"
+    ],
+    [ "tennis"
+    ],
+    [ "american football"
+    ],
+    [ "volleyball"
+    ],
+    [ "golf"
+    ],
+    [ "rugby"
+    ],
+    [ "cricket"
+    ],
+    [ "bowling"
+    ],
+    [ "table tennis", "ping pong"
+    ],
+    [ "handball"
+    ],
+    [ "softball"
+    ],
+    [ "water polo"
+    ],
+    [ "lacrosse"
+    ],
+    [ "dodgeball"
+    ],
+    [ "squash"
+    ],
+    [ "billiards", "pool"
+    ],
+    [ "polo"
+    ],
+    [ "croquet"
+    ],
+    [ "netball"
+    ],
+    [ "racquetball"
+    ],
+    [ "kickball"
+    ],
+    [ "pickleball"
+    ],
+    [ "hurling"
+    ],
+    [ "sepak takraw"
+    ],
+    [ "jai alai"
+    ],
+    [ "pelota"
+    ],
+    [ "korfball"
+    ],
+    [ "bocce"
+    ],
+    [ "petanque"
+    ],
+    [ "futsal"
+    ],
+    [ "gaelic football"
+    ]
+   ]
+  }
+ ],
+ "es": [
+  {
+   "concept": "fruit",
+   "text": "Di una fruta.",
+   "answers": [
+    [ "manzana"
+    ],
+    [ "plátano", "banana", "banano"
+    ],
+    [ "naranja"
+    ],
+    [ "fresa", "frutilla"
+    ],
+    [ "mango"
+    ],
+    [ "piña", "ananá"
+    ],
+    [ "uva"
+    ],
+    [ "sandía"
+    ],
+    [ "pera"
+    ],
+    [ "papaya", "lechosa", "fruta bomba"
+    ],
+    [ "melón"
+    ],
+    [ "durazno", "melocotón"
+    ],
+    [ "cereza"
+    ],
+    [ "limón"
+    ],
+    [ "kiwi"
+    ],
+    [ "guayaba"
+    ],
+    [ "mandarina"
+    ],
+    [ "coco"
+    ],
+    [ "maracuyá", "parchita", "fruta de la pasión"
+    ],
+    [ "granada"
+    ],
+    [ "higo"
+    ],
+    [ "guanábana"
+    ],
+    [ "mamey"
+    ],
+    [ "tuna", "higo chumbo"
+    ],
+    [ "chirimoya"
+    ],
+    [ "pitahaya", "pitaya", "fruta del dragón"
+    ],
+    [ "lulo", "naranjilla"
+    ],
+    [ "zapote"
+    ],
+    [ "níspero"
+    ],
+    [ "membrillo"
+    ],
+    [ "carambola"
+    ],
+    [ "tamarindo"
+    ],
+    [ "nance"
+    ],
+    [ "pitanga"
+    ],
+    [ "jocote"
+    ],
+    [ "mangostán"
+    ]
+   ]
+  },
+  {
+   "concept": "latam",
+   "text": "Di un país de América Latina.",
+   "answers": [
+    [ "México"
+    ],
+    [ "Argentina"
+    ],
+    [ "Colombia"
+    ],
+    [ "Brasil"
+    ],
+    [ "Perú"
+    ],
+    [ "Chile"
+    ],
+    [ "Venezuela"
+    ],
+    [ "Cuba"
+    ],
+    [ "Ecuador"
+    ],
+    [ "Bolivia"
+    ],
+    [ "Uruguay"
+    ],
+    [ "Paraguay"
+    ],
+    [ "Guatemala"
+    ],
+    [ "Puerto Rico"
+    ],
+    [ "República Dominicana"
+    ],
+    [ "Costa Rica"
+    ],
+    [ "Honduras"
+    ],
+    [ "El Salvador"
+    ],
+    [ "Nicaragua"
+    ],
+    [ "Panamá"
+    ],
+    [ "Haití"
+    ],
+    [ "Belice"
+    ],
+    [ "Guyana"
+    ],
+    [ "Surinam"
+    ]
+   ]
+  },
+  {
+   "concept": "planet",
+   "text": "Di un planeta o planeta enano del sistema solar.",
+   "answers": [
+    [ "Marte"
+    ],
+    [ "Tierra"
+    ],
+    [ "Júpiter"
+    ],
+    [ "Saturno"
+    ],
+    [ "Venus"
+    ],
+    [ "Mercurio"
+    ],
+    [ "Neptuno"
+    ],
+    [ "Urano"
+    ],
+    [ "Plutón"
+    ],
+    [ "Ceres"
+    ],
+    [ "Eris"
+    ],
+    [ "Haumea"
+    ],
+    [ "Makemake"
+    ]
+   ]
+  },
+  {
+   "concept": "instrument",
+   "text": "Di un instrumento musical.",
+   "answers": [
+    [ "guitarra"
+    ],
+    [ "piano"
+    ],
+    [ "batería"
+    ],
+    [ "violín"
+    ],
+    [ "flauta"
+    ],
+    [ "trompeta"
+    ],
+    [ "saxofón", "saxo"
+    ],
+    [ "bajo"
+    ],
+    [ "acordeón"
+    ],
+    [ "maracas", "maraca"
+    ],
+    [ "arpa"
+    ],
+    [ "tambor"
+    ],
+    [ "violonchelo", "chelo", "cello"
+    ],
+    [ "clarinete"
+    ],
+    [ "ukelele"
+    ],
+    [ "trombón"
+    ],
+    [ "armónica"
+    ],
+    [ "güiro"
+    ],
+    [ "charango"
+    ],
+    [ "cuatro"
+    ],
+    [ "bongó", "bongos"
+    ],
+    [ "congas", "conga"
+    ],
+    [ "marimba"
+    ],
+    [ "tuba"
+    ],
+    [ "xilófono"
+    ],
+    [ "quena"
+    ],
+    [ "cajón"
+    ],
+    [ "bandoneón"
+    ],
+    [ "zampoña"
+    ],
+    [ "oboe"
+    ],
+    [ "fagot"
+    ],
+    [ "requinto"
+    ],
+    [ "vihuela"
+    ],
+    [ "tiple"
+    ],
+    [ "guitarrón"
+    ],
+    [ "timbales"
+    ],
+    [ "bombo"
+    ],
+    [ "sitar"
+    ],
+    [ "teremín"
+    ]
+   ]
+  },
+  {
+   "concept": "bone",
+   "text": "Di un hueso del cuerpo humano.",
+   "answers": [
+    [ "fémur"
+    ],
+    [ "cráneo"
+    ],
+    [ "costilla"
+    ],
+    [ "tibia"
+    ],
+    [ "húmero"
+    ],
+    [ "columna", "vértebra"
+    ],
+    [ "peroné"
+    ],
+    [ "radio"
+    ],
+    [ "cúbito"
+    ],
+    [ "pelvis"
+    ],
+    [ "clavícula"
+    ],
+    [ "esternón"
+    ],
+    [ "rótula"
+    ],
+    [ "omóplato", "escápula"
+    ],
+    [ "mandíbula", "maxilar inferior"
+    ],
+    [ "coxis"
+    ],
+    [ "sacro"
+    ],
+    [ "falange"
+    ],
+    [ "metacarpo"
+    ],
+    [ "metatarso"
+    ],
+    [ "estribo"
+    ],
+    [ "hioides"
+    ],
+    [ "astrágalo"
+    ],
+    [ "calcáneo"
+    ],
+    [ "escafoides"
+    ],
+    [ "yunque"
+    ],
+    [ "martillo"
+    ],
+    [ "esfenoides"
+    ],
+    [ "etmoides"
+    ],
+    [ "vómer"
+    ],
+    [ "cigomático", "pómulo"
+    ],
+    [ "semilunar"
+    ],
+    [ "cuboides"
+    ]
+   ]
+  },
+  {
+   "concept": "dog",
+   "text": "Di una raza de perro.",
+   "answers": [
+    [ "pastor alemán"
+    ],
+    [ "chihuahua"
+    ],
+    [ "labrador"
+    ],
+    [ "golden retriever", "golden"
+    ],
+    [ "poodle", "caniche"
+    ],
+    [ "pitbull", "pit bull"
+    ],
+    [ "husky"
+    ],
+    [ "bulldog"
+    ],
+    [ "beagle"
+    ],
+    [ "dálmata"
+    ],
+    [ "salchicha", "dachshund", "teckel"
+    ],
+    [ "schnauzer"
+    ],
+    [ "rottweiler"
+    ],
+    [ "pug", "carlino"
+    ],
+    [ "boxer"
+    ],
+    [ "doberman"
+    ],
+    [ "shih tzu"
+    ],
+    [ "gran danés"
+    ],
+    [ "san bernardo"
+    ],
+    [ "yorkshire"
+    ],
+    [ "border collie"
+    ],
+    [ "corgi"
+    ],
+    [ "galgo"
+    ],
+    [ "akita"
+    ],
+    [ "mastín"
+    ],
+    [ "dogo argentino"
+    ],
+    [ "shiba inu"
+    ],
+    [ "podenco"
+    ],
+    [ "xoloitzcuintle", "xolo", "perro sin pelo mexicano"
+    ],
+    [ "fila brasileiro"
+    ],
+    [ "perro de agua español"
+    ],
+    [ "ca de bou"
+    ],
+    [ "basenji"
+    ],
+    [ "borzoi"
+    ],
+    [ "cimarrón uruguayo"
+    ],
+    [ "perro sin pelo del perú"
+    ]
+   ]
+  },
+  {
+   "concept": "element",
+   "text": "Di un elemento químico.",
+   "answers": [
+    [ "oxígeno"
+    ],
+    [ "hidrógeno"
+    ],
+    [ "carbono"
+    ],
+    [ "oro"
+    ],
+    [ "hierro"
+    ],
+    [ "helio"
+    ],
+    [ "nitrógeno"
+    ],
+    [ "sodio"
+    ],
+    [ "plata"
+    ],
+    [ "cobre"
+    ],
+    [ "calcio"
+    ],
+    [ "neón"
+    ],
+    [ "litio"
+    ],
+    [ "uranio"
+    ],
+    [ "potasio"
+    ],
+    [ "cloro"
+    ],
+    [ "mercurio"
+    ],
+    [ "aluminio"
+    ],
+    [ "zinc", "cinc"
+    ],
+    [ "plomo"
+    ],
+    [ "azufre"
+    ],
+    [ "magnesio"
+    ],
+    [ "platino"
+    ],
+    [ "titanio"
+    ],
+    [ "silicio"
+    ],
+    [ "argón"
+    ],
+    [ "plutonio"
+    ],
+    [ "fósforo"
+    ],
+    [ "estaño"
+    ],
+    [ "yodo"
+    ],
+    [ "flúor"
+    ],
+    [ "cobalto"
+    ],
+    [ "níquel"
+    ],
+    [ "xenón"
+    ],
+    [ "kriptón"
+    ],
+    [ "radón"
+    ],
+    [ "wolframio", "tungsteno"
+    ],
+    [ "bismuto"
+    ],
+    [ "galio"
+    ],
+    [ "osmio"
+    ],
+    [ "hafnio"
+    ],
+    [ "iterbio"
+    ],
+    [ "disprosio"
+    ],
+    [ "praseodimio"
+    ],
+    [ "renio"
+    ]
+   ]
+  },
+  {
+   "concept": "ball_sport",
+   "text": "Di un deporte que se juega con pelota.",
+   "answers": [
+    [ "fútbol", "futbol", "soccer"
+    ],
+    [ "baloncesto", "básquetbol", "basquetbol", "básquet"
+    ],
+    [ "béisbol", "beisbol"
+    ],
+    [ "tenis"
+    ],
+    [ "voleibol", "vóley", "volibol"
+    ],
+    [ "fútbol americano"
+    ],
+    [ "golf"
+    ],
+    [ "rugby"
+    ],
+    [ "pádel"
+    ],
+    [ "balonmano", "handball"
+    ],
+    [ "ping pong", "tenis de mesa"
+    ],
+    [ "boliche", "bolos"
+    ],
+    [ "waterpolo"
+    ],
+    [ "fútbol sala", "futsal"
+    ],
+    [ "frontón"
+    ],
+    [ "críquet"
+    ],
+    [ "sóftbol"
+    ],
+    [ "polo"
+    ],
+    [ "squash"
+    ],
+    [ "billar"
+    ],
+    [ "pelota vasca", "jai alai"
+    ],
+    [ "petanca"
+    ],
+    [ "bochas"
+    ],
+    [ "lacrosse"
+    ],
+    [ "sepak takraw"
+    ],
+    [ "pelota purépecha", "uárukua"
+    ],
+    [ "hurling"
+    ],
+    [ "netball"
+    ]
+   ]
+  }
+ ]
+}

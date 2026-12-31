@@ -1,0 +1,97 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFile, mkdir } from 'node:fs/promises';
+import { LANGUAGES } from '../data/languages.js';
+import { geoPrompts } from '../data/geo.js';
+import { SOURCES, REGION_PROMPTS, REGIONAL_ALIASES, DOMINICAN_WORDS } from '../data/caribbean.js';
+
+import { LOCAL_TEXT } from '../data/local-words.js';
+import { normalize } from '../core/match.js';
+
+const read = p => readFile(new URL(p, import.meta.url), 'utf8');
+
+export async function openDb(dir) {
+  if (dir) await mkdir(dir, { recursive: true });
+  const db = new PGlite(dir || undefined);
+  await db.exec(await read('../db/schema.sql'));
+  await seed(db);
+  return db;
+}
+
+export async function allPrompts() {
+  const general = JSON.parse(await read('../data/general.json'));
+  const out = [];
+  for (const lang of Object.keys(LANGUAGES)) {
+    for (const p of general[lang] || []) {
+      out.push({ lang, concept: p.concept, text: p.text, regions: [], answers: p.answers.map(f => ({ key: f[0], regions: [],
+        forms: f.map(text => ({ text, regions: [], origin: 'seed', confidence: 'medium' })) })) });
+    }
+    for (const p of geoPrompts(lang)) {
+      out.push({ lang, ...p, regions: [], answers: p.answers.map(a => ({ key: a.key, regions: [],
+        forms: a.forms.map(text => ({ text, regions: [], origin: 'cldr', confidence: 'high' })) })) });
+    }
+  }
+  for (const p of REGION_PROMPTS) out.push({ ...p, answers: p.answers.map(a => ({ key: a.forms[0].text, regions: a.regions,
+    forms: a.forms.map(f => ({ ...f, origin: 'source' })) })) });
+  out.push(...await localWordPrompts());
+  for (const x of REGIONAL_ALIASES) {
+    const answer = out.find(p => p.lang === x.lang && p.concept === x.concept)?.answers.find(a => a.key === x.answer);
+    if (!answer) throw new Error(`Regional alias ${x.text} points at a missing answer`);
+    answer.forms.push({ text: x.text, regions: x.regions, source: x.source, origin: 'source', confidence: 'medium' });
+  }
+  return out;
+}
+
+// One question per language: "say a word people use in {regions}". A word used in several places is one answer.
+async function localWordPrompts() {
+  const words = JSON.parse(await read('../data/local-words.json'));
+  return Object.entries(words).map(([lang, byRegion]) => {
+    const answers = new Map();
+    const add = (texts, region, source, confidence) => {
+      const keys = texts.map(w => normalize(w, lang)), found = keys.map(k => answers.get(k)).find(Boolean) || { key: texts[0], regions: new Set(), forms: new Map() };
+      found.regions.add(region);
+      texts.forEach((text, i) => { if (!keys[i]) return; if (!answers.has(keys[i])) answers.set(keys[i], found); if (answers.get(keys[i]) === found && !found.forms.has(keys[i])) found.forms.set(keys[i], { text, source, origin: 'source', confidence }); });
+    };
+    for (const [region, list] of Object.entries(byRegion)) for (const w of list) if (normalize(w, lang)) add([w], region, 'wikt', 'medium');
+    if (lang === 'es') for (const [w, aliases = []] of DOMINICAN_WORDS) add([w, ...aliases.map(a => a[0])], 'DO', 'wdsp', 'low');
+    return { lang, concept: 'local_word', text: LOCAL_TEXT[lang][0], wide: LOCAL_TEXT[lang][1], regions: Object.keys(byRegion),
+      answers: [...new Set(answers.values())].map(a => { const regions = [...a.regions]; return { key: a.key, regions, forms: [...a.forms.values()].map(f => ({ ...f, regions })) }; }) };
+  });
+}
+
+// Safe to run at every start: adds new content, never touches player data or reviewed wording.
+async function seed(db) {
+  const prompts = await allPrompts();
+  await db.transaction(async tx => {
+    const q = (sql, args) => tx.query(sql, args);
+    for (const [code, l] of Object.entries(LANGUAGES)) {
+      await q('INSERT INTO languages VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [code, l.name, !!l.rtl]);
+      for (const r of l.regions) {
+        await q('INSERT INTO regions VALUES ($1) ON CONFLICT DO NOTHING', [r]);
+        await q('INSERT INTO language_regions VALUES ($1,$2) ON CONFLICT DO NOTHING', [code, r]);
+      }
+    }
+    for (const [id, [title, url]] of Object.entries(SOURCES)) await q('INSERT INTO sources VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [id, title, url]);
+    const answers = [], answerRegions = [], forms = [];
+    for (const p of prompts) {
+      const pid = `${p.lang}.${p.concept}`;
+      await q('INSERT INTO prompts(id,lang,text,concept,review_status,text_wide) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING', [pid, p.lang, p.text, p.concept, p.regions.length ? 'sourced' : 'draft', p.wide || null]);
+      for (const r of p.regions) await q('INSERT INTO prompt_regions VALUES ($1,$2) ON CONFLICT DO NOTHING', [pid, r]);
+      for (const a of p.answers) {
+        const id = `${pid}.${a.key}`;
+        answers.push({ id, prompt_id: pid, canonical: a.forms[0].text });
+        for (const region of a.regions) answerRegions.push({ answer_id: id, region });
+        for (const f of a.forms) forms.push({ answer_id: id, text: f.text, regions: f.regions, source_id: f.source || null, origin: f.origin, confidence: f.confidence });
+      }
+    }
+    await q(`INSERT INTO answers SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(id text, prompt_id text, canonical text) ON CONFLICT DO NOTHING`, [JSON.stringify(answers)]);
+    await q(`INSERT INTO answer_regions SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(answer_id text, region text) ON CONFLICT DO NOTHING`, [JSON.stringify(answerRegions)]);
+    await q(`INSERT INTO answer_forms(answer_id,text,regions,source_id,origin,confidence,review_status)
+      SELECT answer_id,text,ARRAY(SELECT jsonb_array_elements_text(regions)),source_id,origin,confidence,'unreviewed'
+      FROM jsonb_to_recordset($1::jsonb) AS x(answer_id text, text text, regions jsonb, source_id text, origin text, confidence text) ON CONFLICT DO NOTHING`, [JSON.stringify(forms)]);
+    // Words Dominicans submitted to AsíHablamos that nothing else confirms: a person decides, not the game.
+    const pending = JSON.parse(await read('../data/review-seed.json'));
+    for (const { prompt, region, words } of pending) await q(`INSERT INTO review_queue(prompt_id,norm,raw,scope_key,player_regions,players)
+      SELECT $1, x.norm, x.raw, $2, ARRAY[$3], 0 FROM jsonb_to_recordset($4::jsonb) AS x(norm text, raw text) ON CONFLICT DO NOTHING`,
+      [prompt, `es:${region}`, region, JSON.stringify(words.map(raw => ({ raw, norm: normalize(raw, 'es') })))]);
+  });
+}

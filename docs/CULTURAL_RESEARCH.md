@@ -1,0 +1,32 @@
+# Cultural content status
+
+**No content has been approved by a native speaker.** Every stored wording carries its origin, source, confidence and review status.
+
+| Content | Origin | Confidence |
+| --- | --- | --- |
+| Country and language names, 15 languages | Unicode CLDR, plus hand-added everyday names in English and Spanish | High for CLDR |
+| General prompts, English and Spanish | Original Deep Cut packs, invented weights removed | Medium |
+| Dishes: Dominican Republic, Puerto Rico, Cuba | Wikipedia (EN/ES) and Dominican Cooking, checked term by term | Medium |
+| Dominican everyday words | Wikipedia "Dominican Spanish", a section flagged there as needing citations | Low |
+| Dominican colmado sweets and street food | A memoir blog, a 2009 post with 23 reader comments, Cocina Dominicana, Color Visión | Medium; low where readers disagreed |
+| Regional words and expressions | English Wiktionary regional categories, edited by volunteers | Medium |
+| Words Dominicans submitted to AsíHablamos | Not in play. They wait in `/admin` for a Dominican reviewer | Unconfirmed |
+| Interface text and prompt wording outside English/Spanish | AI-drafted | Needs native review |
+
+Sources and links are in `data/caribbean.js`.
+
+Only Dominican content has a native reviewer lined up. Every other language stays marked unreviewed until someone who
+speaks that variety checks it. Lists of slurs and offensive terms are filtered out where Wiktionary keeps one.
+
+Known limits of the regional words:
+- Arabic lists are whole dialect vocabularies, so they include ordinary words such as "milk" or "three". Some countries share
+  one list: Kuwait, UAE, Qatar and Bahrain (Gulf); Lebanon and Syria (North Levantine); Palestine and Jordan (South Levantine).
+- Simplified Chinese words were converted automatically from Traditional spellings, so a few may be wrong.
+- Lists are uneven: Ghana has about 30 words, Palestine about 3,000. Unlisted words go to review.
+
+Not used: Reddit and WordReference (both refuse automated access) and the DR1 forum (stopped answering).
+
+Gaps: regional words exist only for the regions listed in `data/local-words.json`; dish questions only for the Caribbean. Well-known terms such as Puerto Rican *tripleta* and *pastelillo*
+were left out because the pages checked did not support them. Better next sources: the *Diccionario del español dominicano*
+(Academia Dominicana de la Lengua, 2013) and native reviewers. Simplified and Traditional Chinese are not
+cross-matched, and romanised answers are not accepted.

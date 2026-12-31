@@ -1,0 +1,35 @@
+# Deep Cut
+
+A free daily trivia game where **the rarest correct answer wins**, playable in 15 languages and
+scored against the culture you choose. Inspired by Krillion by kp, with the creator's blessing.
+It replays Krillion's
+format with permission, under its own name and with its own questions. It is not affiliated with Krillion.
+
+## Run
+
+    npm install
+    npm start          # http://localhost:3060
+    npm test
+
+Data lives in `.data/` (Postgres running inside Node through PGlite). To review unknown answers
+on a Mac, run `npm run review`. Elsewhere, start with `ADMIN_TOKEN=something-long npm start` and open `/admin`.
+
+| Path | What it is |
+| --- | --- |
+| `core/` | Matching, rarity and region rules. Pure functions. |
+| `data/` | Languages, regions, prompts and sourced cultural content |
+| `db/schema.sql` | Postgres schema, written with Supabase in mind |
+| `server/` | Timer, scoring, voting, review queue, HTTP |
+| `public/` | The game and the review page |
+| `legacy/` | The original single-page version, unchanged |
+
+Docs: [feature status](docs/FEATURE_STATUS.md), [scoring](docs/REGIONAL_SCORING.md),
+[cultural content](docs/CULTURAL_RESEARCH.md), [Krillion audit](docs/REFERENCE_ANALYSIS.md).
+
+## Licences
+
+- Code: MIT (`LICENSE`).
+- `public/ocean/` and the sprites in `public/assets/`: adapted from OpenKrillion, MIT (`public/ocean/LICENSE`).
+- VT323 font: SIL Open Font License (`public/assets/VT323-LICENSE.txt`).
+- `data/local-words.json`: built from English Wiktionary's regional categories, CC BY-SA 4.0. Changes: filtered and
+  regrouped by country with `scripts/build-local-words.js`. This file stays under CC BY-SA 4.0.

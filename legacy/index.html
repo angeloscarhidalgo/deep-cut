@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Cut</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <header>
+      <h1 data-i18n="title">Deep Cut</h1>
+      <select id="lang" aria-label="Language"></select>
+    </header>
+
+    <section id="screen-start" class="screen">
+      <p data-i18n="tagline"></p>
+      <ul class="rules">
+        <li data-i18n="rule1"></li>
+        <li data-i18n="rule2"></li>
+        <li data-i18n="rule3"></li>
+      </ul>
+      <button id="btn-start" data-i18n="start"></button>
+    </section>
+
+    <section id="screen-play" class="screen hidden">
+      <div class="meta">
+        <span id="progress"></span>
+        <span id="timer" class="timer"></span>
+      </div>
+      <h2 id="prompt"></h2>
+      <form id="answer-form" autocomplete="off">
+        <input id="answer" type="text" maxlength="60" autofocus>
+        <button type="submit" data-i18n="submit"></button>
+      </form>
+      <div id="feedback" class="feedback hidden"></div>
+      <button id="btn-next" class="hidden" data-i18n="next"></button>
+    </section>
+
+    <section id="screen-end" class="screen hidden">
+      <h2 data-i18n="final"></h2>
+      <p id="total" class="total"></p>
+      <ol id="recap" class="recap"></ol>
+      <button id="btn-share" data-i18n="share"></button>
+      <p id="share-status" class="small"></p>
+    </section>
+
+    <footer class="small" data-i18n="credit"></footer>
+  </main>
+
+  <script src="lang/en.js"></script>
+  <script src="lang/es.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
