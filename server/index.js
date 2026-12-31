@@ -29,7 +29,8 @@ export function createHandler(db, { adminToken = '', secureCookies = false, perM
       if (req.method === 'GET' && path === '/api/config') return send(200, { languages: LANGUAGES });
       const isAdmin = path.startsWith('/api/admin/');
       const admin = adminToken && timingSafeEqual(sha(req.headers.authorization || ''), sha(`Bearer ${adminToken}`));
-      if (!await game.allow(sha(salt + address(req)).toString('hex'), perMinute)) return send(429, { error: 'Too many requests. Wait a minute.' });
+      const connection = sha(salt + address(req)).toString('hex');
+      if (!await game.allow(connection, perMinute)) return send(429, { error: 'Too many requests. Wait a minute.' });
       if (isAdmin && !admin) return send(404, { error: 'Not found.' });
       if (req.method === 'GET' && path === '/api/admin/reviews') return send(200, await game.reviews());
       if (req.method !== 'POST') return send(404, { error: 'Not found.' });
@@ -42,12 +43,12 @@ export function createHandler(db, { adminToken = '', secureCookies = false, perM
       const existing = req.headers.cookie?.match(/(?:^|;\s*)dc_player=([0-9a-f-]{36})(?:;|$)/)?.[1];
       const player = existing || randomUUID();
       const cookie = existing ? {} : { 'Set-Cookie': `dc_player=${player}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${secureCookies ? '; Secure' : ''}` };
-      if (path === '/api/start') return send(200, await game.start(player, body), cookie);
+      if (path === '/api/start') return send(200, await game.start(player, body, connection), cookie);
       if (path === '/api/next') return send(200, await game.next(player, body.session));
       if (path === '/api/answer') return send(200, await game.answer(player, body.session, body.idx, body.text, body.timeout));
       return send(404, { error: 'Not found.' });
     } catch (e) {
-      if (e instanceof GameError) return send(e.status, { error: e.message });
+      if (e instanceof GameError) return send(e.status, { error: e.message, code: e.code });
       console.error(e); return send(500, { error: 'Something went wrong.' });
     }
   };

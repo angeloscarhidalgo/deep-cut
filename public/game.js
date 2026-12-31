@@ -53,7 +53,7 @@ function phase(name) {
 async function api(path, body) {
   const r = await fetch('api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await r.json();
-  if (!r.ok) throw new Error(data.error);
+  if (!r.ok) throw new Error(data.code === 'crowded' ? t('crowded') : data.error);
   return data;
 }
 async function run(fn) {

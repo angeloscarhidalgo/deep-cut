@@ -6,7 +6,8 @@ import { ESTIMATES } from './db.js';
 import { makeScope, pickDaily, answerFits } from '../core/scope.js';
 
 export const ROUND_MS = 25000, GRACE_MS = 2000, PREVIEW_MS = 3000, ROUND_SIZE = 7;
-export class GameError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
+export const NEW_PER_HOUR = 200, NEW_PER_DAY = 600; // per connection; loose because a campus can share one
+export class GameError extends Error { constructor(message, status = 400, code) { super(message); this.status = status; this.code = code; } }
 const rows = async (db, sql, args) => (await db.query(sql, args)).rows;
 const one = async (db, sql, args) => (await rows(db, sql, args))[0];
 
@@ -40,13 +41,24 @@ export function createGame(db, { now = () => Date.now() } = {}) {
     };
   }
 
-  async function start(player, { lang, mode, regions = [], primary, practice }) {
+  // Counts players the first time they are saved, so made-up player cookies count too.
+  async function admit(player, connection) {
+    if (await one(db, 'SELECT 1 FROM players WHERE id=$1', [player])) return;
+    const hour = Math.floor(now() / 3600000);
+    const r = await one(db, 'INSERT INTO new_players VALUES ($1,$2,1) ON CONFLICT (key,hour) DO UPDATE SET count=new_players.count+1 RETURNING count', [connection, hour]);
+    if (r.count === 1) await db.query('DELETE FROM new_players WHERE hour<=$1', [hour - 24]);
+    const day = await one(db, 'SELECT sum(count)::int AS count FROM new_players WHERE key=$1 AND hour>$2', [connection, hour - 24]);
+    if (r.count > NEW_PER_HOUR || day.count > NEW_PER_DAY) throw new GameError('Too many new players from this connection. Try again later.', 429, 'crowded');
+  }
+
+  async function start(player, { lang, mode, regions = [], primary, practice }, connection) {
     const allowed = Object.hasOwn(LANGUAGES, lang) ? LANGUAGES[lang].regions : null;
     if (!allowed) throw new GameError('Unknown language.');
     if (!Array.isArray(regions)) throw new GameError('Invalid regions.');
     let scope; try { scope = makeScope({ lang, mode, regions, primary }, allowed); } catch (e) { throw new GameError(e.message); }
     const identity = [...new Set([...regions, primary])].filter(r => allowed.includes(r)).sort();
     const kind = practice ? 'practice' : 'daily', day = today();
+    if (connection) await admit(player, connection);
     return db.transaction(async tx => {
       await tx.query('INSERT INTO players(id) VALUES ($1) ON CONFLICT DO NOTHING', [player]);
       if (kind === 'daily') {

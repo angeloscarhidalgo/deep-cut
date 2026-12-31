@@ -56,10 +56,12 @@ CREATE TABLE IF NOT EXISTS review_queue (
   decided_note text, decided_at timestamptz, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE (prompt_id, norm));
 CREATE TABLE IF NOT EXISTS review_reporters (review_id bigint REFERENCES review_queue, player_id uuid REFERENCES players, PRIMARY KEY (review_id, player_id));
 CREATE TABLE IF NOT EXISTS rate_limits (key text, minute bigint, count int NOT NULL DEFAULT 1, PRIMARY KEY (key, minute));
+-- New players per connection per hour. The key is a salted hash, never the address, and is deleted after a day.
+CREATE TABLE IF NOT EXISTS new_players (key text, hour bigint, count int NOT NULL DEFAULT 1, PRIMARY KEY (key, hour));
 
 -- Only the server touches these tables: RLS on with no policies denies Supabase's public API roles.
 DO $$ DECLARE t text; BEGIN
   FOREACH t IN ARRAY ARRAY['regions','languages','language_regions','sources','prompts','prompt_regions','answers','answer_regions','answer_forms',
-    'players','daily_challenges','sessions','session_results','answer_votes','review_queue','review_reporters','rate_limits'] LOOP
+    'players','daily_challenges','sessions','session_results','answer_votes','review_queue','review_reporters','rate_limits','new_players'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
   END LOOP; END $$;
