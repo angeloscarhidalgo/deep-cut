@@ -44,3 +44,12 @@ remain. The newly created sports are self-submitted by their inventors and carry
 Familiarity data: [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer; data CC BY-SA 4.0) and Wikimedia
 pageview dumps (CC0). Only the resulting tiers are stored. `data/familiarity.json` is shared under CC BY-SA 4.0.
 Languages other than English and Spanish have estimates for country and language questions only.
+
+## Well-known answers that were missing
+
+On 31 December 2026 a test of about 4,000 well-known answers found that roughly 1 in 7 was refused in English and Spanish
+(Creole, Bengali, jambalaya, asopao). `data/common-answers.json` fills those gaps: language names from Unicode CLDR, other names
+from Wikidata (CC0) in all 15 languages, and everyday or Dominican words added by hand (AI-drafted, awaiting native review; they are
+stored with the same Wikidata label as the rest of that file). An answer well known in one language was added to the others wherever Wikidata has a name for it.
+`tests/well-known.txt` keeps the tested list so the gaps cannot return. The test list was AI-written, so gaps can remain,
+and only English and Spanish have been tested this way. Rarity for these answers uses 6 sampled page-view hours, not 24.
