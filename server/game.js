@@ -108,8 +108,12 @@ export function createGame(db, { now = () => Date.now() } = {}) {
       COALESCE((SELECT array_agg(region) FROM answer_regions ar WHERE ar.answer_id=a.id), '{}') AS "answerRegions"
       FROM answer_forms f JOIN answers a ON a.id=f.answer_id WHERE a.prompt_id=$1 AND f.review_status<>'outdated'`, [promptId])
       .then(list => list.map(f => ({ ...f, key: normalize(f.text, lang), level: Object.keys(TIERS).indexOf(ESTIMATES.get(f.answerId)) }))));
+    return cache.get(promptId);
+  }
+  // Every wording in the language is a lot to read, and only a suspected typo needs it.
+  async function knownElsewhere(q, lang, key) {
     if (!cache.has('#' + lang)) cache.set('#' + lang, new Set((await rows(q, 'SELECT f.text FROM answer_forms f JOIN answers a ON a.id=f.answer_id JOIN prompts p ON p.id=a.prompt_id WHERE p.lang=$1', [lang])).map(w => normalize(w.text, lang))));
-    return { forms: cache.get(promptId), known: cache.get('#' + lang) };
+    return cache.get('#' + lang).has(key);
   }
 
   const answer = (player, id, idx, text, timeout = false) => db.transaction(async tx => {
@@ -122,8 +126,9 @@ export function createGame(db, { now = () => Date.now() } = {}) {
     const promptId = s.prompt_ids[idx], scope = { regions: s.scope_regions };
     let hit = null;
     if (raw && elapsed <= ROUND_MS + GRACE_MS) {
-      const { forms, known } = await vocabulary(tx, promptId, s.lang);
-      hit = matchAnswer(raw, forms.filter(f => answerFits(f.answerRegions, scope)), { lang: s.lang, scope: s.scope_regions, known });
+      const forms = await vocabulary(tx, promptId, s.lang);
+      hit = matchAnswer(raw, forms.filter(f => answerFits(f.answerRegions, scope)), { lang: s.lang, scope: s.scope_regions });
+      if (hit?.kind === 'typo' && await knownElsewhere(tx, s.lang, normalize(raw, s.lang))) hit = null;
     }
     // A guess that needed fixing is shown first; the player sends it again to accept it.
     if (hit?.kind === 'typo' && open) return { status: 'correction', text: hit.text };
@@ -162,7 +167,7 @@ export function createGame(db, { now = () => Date.now() } = {}) {
       if (!Array.isArray(regions) || regions.some(r => !LANGUAGES[lang].regions.includes(r))) throw new GameError('Invalid regions.');
       let target;
       if (decision === 'alias') {
-        const { forms } = await vocabulary(tx, item.prompt_id, lang), wanted = normalize(String(sameAs), lang);
+        const forms = await vocabulary(tx, item.prompt_id, lang), wanted = normalize(String(sameAs), lang);
         const found = wanted ? forms.filter(f => normalize(f.text, lang) === wanted) : [];
         const ids = new Set(found.map(f => f.answerId));
         if (ids.size !== 1) throw new GameError(ids.size ? 'That word belongs to more than one answer; type another wording.' : 'That word is not an answer to this question yet.');

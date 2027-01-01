@@ -11,7 +11,7 @@ import { normalize } from '../core/match.js';
 const read = p => readFile(new URL(p, import.meta.url), 'utf8');
 
 /** Estimated tier per answer id, used until enough people have played. */
-export const ESTIMATES = new Map(Object.entries(JSON.parse(await read('../data/familiarity.json'))).concat(Object.entries(JSON.parse(await read('../data/topics-familiarity.json'))), Object.entries(JSON.parse(await read('../data/common-familiarity.json'))))
+export const ESTIMATES = new Map(Object.entries(JSON.parse(await read('../data/familiarity.json'))).concat(Object.entries(JSON.parse(await read('../data/topics-familiarity.json'))), Object.entries(JSON.parse(await read('../data/common-familiarity.json'))), Object.entries(JSON.parse(await read('../data/deeper-familiarity.json'))))
   .flatMap(([pid, tiers]) => Object.entries(tiers).flatMap(([tier, keys]) => keys.map(k => [`${pid}.${k}`, tier]))));
 
 export async function openDb(dir) {
@@ -51,7 +51,7 @@ export async function allPrompts() {
   for (const [concept, { text, answers }] of Object.entries(JSON.parse(await read('../data/topics.json')))) for (const lang of Object.keys(answers)) out.push({ lang, concept, text: text[lang], regions: [],
     answers: answers[lang].map(([key, ...names]) => ({ key, regions: [], forms: names.map(t => ({ text: t, regions: [], source: 'wikidata', origin: 'source', confidence: 'medium' })) })) });
   // Well-known answers the lists above missed: a known key gains names, the rest are new.
-  for (const [pid, list] of Object.entries(JSON.parse(await read('../data/common-answers.json')))) {
+  for (const file of ['common-answers', 'deeper-answers']) for (const [pid, list] of Object.entries(JSON.parse(await read(`../data/${file}.json`)))) {
     const p = out.find(x => `${x.lang}.${x.concept}` === pid), byKey = new Map(p.answers.map(a => [a.key, a]));
     for (const [key, ...names] of list) {
       if (!byKey.has(key)) { const a = { key, regions: [], forms: [] }; byKey.set(key, a); p.answers.push(a); }

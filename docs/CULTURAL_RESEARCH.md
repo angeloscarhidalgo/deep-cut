@@ -53,3 +53,10 @@ from Wikidata (CC0) in all 15 languages, and everyday or Dominican words added b
 stored with the same Wikidata label as the rest of that file). An answer well known in one language was added to the others wherever Wikidata has a name for it.
 `tests/well-known.txt` keeps the tested list so the gaps cannot return. The test list was AI-written, so gaps can remain,
 and only English and Spanish have been tested this way. Rarity for these answers uses 6 sampled page-view hours, not 24.
+
+## Deeper lists
+
+A harder test (1,085 less obvious answers, such as Jasper Johns or Hades II) was refused 38% of the time, because big topics stopped at
+about 800 answers. `data/deeper-answers.json` lifts that cap for 28 topics using Wikidata (CC0): up to 5,000 more answers per question in
+English, 2,500 in Spanish and 300 in the other languages, most widely covered first. Mistakes were filtered by rule and by reading
+samples, not every entry, so some odd or wrong entries remain, mainly in sports, instruments and fruit varieties. Rarity uses 4 sampled page-view hours.
