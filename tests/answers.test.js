@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { allPrompts, ESTIMATES } from '../server/db.js';
 import { normalize, singular, matchAnswer } from '../core/match.js';
 import { TIERS } from '../core/rarity.js';
+import { STATE_SHORT } from '../data/short-forms.js';
+import { COUNTRY_NAMES } from '../server/short-names.js';
 
 const prompts = await allPrompts();
 const words = (p, lang) => new Set(p.answers.flatMap(a => a.forms.map(f => singular(normalize(f.text, lang), lang).replace(/ /g, ''))));
@@ -70,4 +72,19 @@ test('no slurs reach the word lists', () => {
   const bad = ['\x6e\x69\x67\x67\x65\x72', '\x66\x61\x67\x67\x6f\x74', '\x6b\x69\x6b\x65', '\x73\x70\x69\x63', '\x63\x68\x69\x6e\x6b', '\x77\x65\x74\x62\x61\x63\x6b'];
   const all = new Set(forms('en.local_word').map(f => normalize(f.text, 'en')));
   assert.deepEqual(bad.filter(w => all.has(w)), []);
+});
+
+test('short forms of countries and states are accepted', () => {
+  for (const [id, list] of Object.entries({ 'en.geo_asia': 'UAE,U.A.E.,KSA,DPRK,ROK,PRC', 'en.geo_africa': 'DRC,CAR,RSA', 'en.geo_europe': 'UK,GB', 'en.geo_oceania': 'PNG,NZ,FSM', 'en.geo_americas': 'USA,US', 'es.geo_asia': 'EAU', 'es.geo_americas': 'EEUU,EE. UU.,RD',
+    'fr.geo_asia': 'EAU', 'pt.geo_americas': 'EUA', 'de.geo_asia': 'VAE', 'ru.geo_asia': 'ОАЭ', 'tr.geo_asia': 'BAE', 'en.us_state': Object.values(STATE_SHORT).join(','), 'es.us_state': 'NY,CT,NJ' }))
+    for (const w of list.split(',')) assert.equal(matchAnswer(w, forms(id), { lang: id.slice(0, 2) })?.kind, 'exact', `${id}: ${w}`);
+  // Each code belongs to its own state and no other.
+  for (const [name, code] of Object.entries(STATE_SHORT)) { const all = forms('en.us_state'), owners = new Set(all.filter(f => normalize(f.text, 'en') === code.toLowerCase()).map(f => f.answerId));
+    assert.deepEqual([...owners], [all.find(f => f.text === name).answerId], code); }
+});
+
+test('a country name or its short form leads to the airline named after it', () => {
+  const airlines = forms('en.airline');
+  assert.match(matchAnswer('united arab emirates', airlines, { lang: 'en' }).text, /^emirates$/i);
+  assert.equal(COUNTRY_NAMES.get('en.uae'), 'United Arab Emirates'); assert.equal(COUNTRY_NAMES.get('es.eau'), 'Emiratos Árabes Unidos');
 });

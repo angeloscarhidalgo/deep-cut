@@ -44,10 +44,17 @@ export function distance(a, b) {
 // Spelled as it sounds: brik is brick, slyme is slime.
 const soundKey = key => key.replace(/ph/g, 'f').replace(/ck|[cq]/g, 'k').replace(/y/g, 'i').replace(/z/g, 's').replace(/(.)\1/g, '$1');
 
+const SMALL = new Set(['of', 'the', 'and', 'de', 'la', 'le', 'du', 'del', 'des', 'der', 'die', 'das', 'und', 'et', 'y', 'e', 'do', 'da', 'di', 'van']);
+const initials = key => { const w = key.split(' '); return w.length < 3 ? [] : [w, w.filter(x => !SMALL.has(x))].map(l => l.map(x => x[0]).join('')); };
+
 // "Guinea" where only Equatorial Guinea fits: offer the best-known answer that contains the whole word.
+// It works both ways: "United Arab Emirates" offers the airline Emirates. Initials count too: "fsm", "lotr".
 function partOf(key, keyed, prefer) {
-  if (key.length < 5) return null;
-  const inside = keyed.filter(f => f.level >= 0 && f.level <= 3 && (f.key.startsWith(key + ' ') || f.key.endsWith(' ' + key)));
+  const wellKnown = keyed.filter(f => f.level >= 0 && f.level <= 3);
+  let inside = [];
+  if (key.length >= 5) inside = wellKnown.filter(f => f.key.startsWith(key + ' ') || f.key.endsWith(' ' + key));
+  if (!inside.length && key.includes(' ')) inside = wellKnown.filter(f => f.key.length >= 5 && key.endsWith(' ' + f.key));
+  if (!inside.length && /^[a-z]{3,6}$/.test(key)) inside = wellKnown.filter(f => initials(f.key).includes(key));
   if (!inside.length) return null;
   const top = Math.min(...inside.map(f => f.level));
   const best = inside.filter(f => f.level === top).sort((a, b) => a.key.length - b.key.length);

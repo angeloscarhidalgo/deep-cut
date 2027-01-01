@@ -3,6 +3,7 @@ import { LANGUAGES } from '../data/languages.js';
 import { normalize, matchAnswer } from '../core/match.js';
 import { rarity, MIN_PLAYERS, TIERS } from '../core/rarity.js';
 import { ESTIMATES } from './db.js';
+import { COUNTRY_NAMES } from './short-names.js';
 import { makeScope, pickDaily, answerFits } from '../core/scope.js';
 
 export const ROUND_MS = 25000, GRACE_MS = 2000, PREVIEW_MS = 3000, ROUND_SIZE = 7;
@@ -128,6 +129,12 @@ export function createGame(db, { now = () => Date.now() } = {}) {
     if (raw && elapsed <= ROUND_MS + GRACE_MS) {
       const forms = await vocabulary(tx, promptId, s.lang);
       hit = matchAnswer(raw, forms.filter(f => answerFits(f.answerRegions, scope)), { lang: s.lang, scope: s.scope_regions });
+      // "UAE" for an airline: read it as the country's name, which may lead to the answer.
+      if (!hit && open) {
+        const full = COUNTRY_NAMES.get(`${s.lang}.${normalize(raw, s.lang)}`);
+        const meant = full && matchAnswer(full, forms.filter(f => answerFits(f.answerRegions, scope)), { lang: s.lang, scope: s.scope_regions });
+        if (meant && meant.kind !== 'typo') hit = { ...meant, kind: 'part' };
+      }
       // A well-known word that is right elsewhere is not a misspelling: Austria must not become Australia.
       if (hit?.kind === 'typo' && await knownElsewhere(tx, s.lang, normalize(raw, s.lang))) hit = null;
     }

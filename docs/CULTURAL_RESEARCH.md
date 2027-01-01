@@ -72,3 +72,7 @@ samples, not every entry, so some odd or wrong entries remain, mainly in sports,
 - **No words yet** for Equatorial Guinea, Algeria and Tunisia (French), Cape Verde, Sao Tome, East Timor, San Marino, Yemen, Fiji, Mauritius and Belarus beyond language-wide slang, where the language has any. Haiti, Senegal, Cameroon, Ivory Coast, Ghana and Kenya are thin.
 - Reddit and WordReference refuse automated reading, so neither was used.
 - None of this has been checked by native speakers.
+
+## Short forms (`data/short-forms.js`)
+
+UAE, NZ, DRC, EAU, VAE, ОАЭ and similar, plus the 50 US postal codes, are accepted as the place itself. They were written by hand from common use, not taken from a list, and the non-English ones have not been checked by native speakers. On other questions a country's short form or name may lead to a suggestion (UAE, for an airline, suggests Emirates).

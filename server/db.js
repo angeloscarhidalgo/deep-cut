@@ -2,6 +2,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { LANGUAGES } from '../data/languages.js';
 import { geoPrompts } from '../data/geo.js';
+import { COUNTRY_SHORT, STATE_SHORT } from '../data/short-forms.js';
 import { SOURCES, REGION_PROMPTS, REGIONAL_ALIASES, DOMINICAN_WORDS } from '../data/caribbean.js';
 
 import { widen } from '../data/more-answers.js';
@@ -61,12 +62,28 @@ export async function allPrompts() {
   for (const p of REGION_PROMPTS) out.push({ ...p, answers: p.answers.map(a => ({ key: a.forms[0].text, regions: a.regions,
     forms: a.forms.map(f => ({ ...f, origin: 'source' })) })) });
   out.push(...await localWordPrompts());
+  addShortForms(out);
   for (const x of REGIONAL_ALIASES) {
     const answer = out.find(p => p.lang === x.lang && p.concept === x.concept)?.answers.find(a => a.key === x.answer);
     if (!answer) throw new Error(`Regional alias ${x.text} points at a missing answer`);
     answer.forms.push({ text: x.text, regions: x.regions, source: x.source, origin: 'source', confidence: 'medium' });
   }
   return out;
+}
+
+// UAE, NZ, CT: a short form already used by another answer to the same question is left alone.
+function addShortForms(prompts) {
+  const states = prompts.find(p => p.lang === 'en' && p.concept === 'us_state').answers;
+  const stateKey = Object.fromEntries(Object.entries(STATE_SHORT).map(([name, code]) => [states.find(a => a.forms.some(f => f.text === name)).key, [code]]));
+  for (const p of prompts) {
+    const lists = p.concept.startsWith('geo_') ? [COUNTRY_SHORT['*'], COUNTRY_SHORT[p.lang] || {}] : p.concept === 'us_state' ? [stateKey] : [];
+    if (!lists.length) continue;
+    const used = new Set(p.answers.flatMap(a => a.forms.map(f => normalize(f.text, p.lang))));
+    for (const list of lists) for (const [key, names] of Object.entries(list)) for (const text of names) {
+      const norm = normalize(text, p.lang), a = p.answers.find(x => x.key === key);
+      if (a && !used.has(norm)) { used.add(norm); a.forms.push({ text, regions: [], origin: 'source', confidence: 'medium' }); }
+    }
+  }
 }
 
 // One question per language: "say a word people use in {regions}". A word used in several places is one answer.

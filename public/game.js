@@ -212,8 +212,9 @@ const begin = practice => { sound.init(); return run(async () => {
 function showPrompt() {
   $('progress').textContent = `${state.idx + 1} / ${state.size}`;
   $('prompt').textContent = state.prompt; $('pool').textContent = poolText(state);
-  $('answer').value = ''; $('answer').disabled = true; $('notice').textContent = ''; document.body.classList.remove('hot');
-  phase('preview'); hud(); scene.roundIndex = state.idx; scene.round(state.total * 10);
+  $('answer').value = ''; $('answer').disabled = false; $('notice').textContent = ''; document.body.classList.remove('hot');
+  // Letters typed while the question appears are kept; sending waits until the window opens.
+  phase('preview'); $('answer').focus(); hud(); scene.roundIndex = state.idx; scene.round(state.total * 10);
   const opens = performance.now() + state.previewMs, closes = opens + state.remainingMs, idx = state.idx;
   let open = false, last = 99;
   clearInterval(ticker);
@@ -221,7 +222,7 @@ function showPrompt() {
     const now = performance.now();
     if (now < opens) { $('timer').textContent = num(Math.ceil((opens - now) / 1000)); $('bar').style.width = '100%'; return; }
     // Small delay so the server has opened the window too.
-    if (!open && now > opens + 60) { open = true; $('answer').disabled = false; phase('answering'); $('answer').focus(); }
+    if (!open && now > opens + 60) { open = true; phase('answering'); $('answer').focus(); }
     const left = Math.max(0, closes - now), s = Math.ceil(left / 1000);
     $('timer').textContent = num(s); $('bar').style.width = `${left / ROUND_MS * 100}%`; document.body.classList.toggle('hot', left < 5000);
     if (s !== last) { last = s; if (s <= 3 && s > 0) sound.event('tick'); }
@@ -230,16 +231,16 @@ function showPrompt() {
   tick(); ticker = setInterval(tick, 100);
 }
 // "Did you mean → purple": the word is also put in the box, so pressing Enter or the word confirms it.
-function suggest(text) {
+function suggest(text, typed) {
   const word = el('button', text, 'suggestion'); word.type = 'button'; word.title = t('confirm'); word.onclick = () => { $('answer').value = text; submit(false); };
   const lead = el('em', `${t('did_you_mean')} ${document.documentElement.dir === 'rtl' ? '←' : '→'} `);
-  $('notice').replaceChildren(lead, word); $('answer').value = text; $('answer').focus();
+  $('notice').replaceChildren(lead, word); if ($('answer').value === typed) $('answer').value = text; $('answer').focus();
 }
 const submit = timeout => run(async () => {
-  const before = state.total;
-  const r = await api('answer', { session: state.session, idx: state.idx, text: $('answer').value, timeout });
-  if (r.status === 'unknown') { sound.event('reject'); $('notice').textContent = t('wrong'); $('answer').select(); return; }
-  if (r.status === 'correction') { sound.event('tier'); suggest(r.text); return; }
+  const before = state.total, typed = $('answer').value; // the player may already be typing the next try when the reply arrives
+  const r = await api('answer', { session: state.session, idx: state.idx, text: typed, timeout });
+  if (r.status === 'unknown') { sound.event('reject'); $('notice').textContent = t('wrong'); if ($('answer').value === typed) $('answer').select(); return; }
+  if (r.status === 'correction') { sound.event('tier'); suggest(r.text, typed); return; }
   clearInterval(ticker); document.body.classList.remove('hot');
   state = r.state; const result = state.results.at(-1);
   if (r.status === 'stale') { if (state.finished) return finish(); state = await api('next', { session: state.session }); return showPrompt(); }
@@ -311,7 +312,7 @@ for (const id of ['summary', 'open-setup']) $(id).addEventListener('click', () =
 $('mute').addEventListener('click', () => { prefs.muted = !prefs.muted; save(); sound.mute(prefs.muted); startMusic(); $('mute').setAttribute('aria-pressed', String(prefs.muted)); });
 $('btn-start').addEventListener('click', () => begin(false));
 for (const id of ['btn-practice', 'btn-again']) $(id).addEventListener('click', () => begin(true));
-$('answer-form').addEventListener('submit', e => { e.preventDefault(); if ($('answer').value.trim() && !$('answer').disabled) submit(false); });
+$('answer-form').addEventListener('submit', e => { e.preventDefault(); if ($('answer').value.trim() && document.body.dataset.phase === 'answering') submit(false); });
 $('btn-next').addEventListener('click', () => run(async () => { if (state.finished) return finish(); state = await api('next', { session: state.session }); sound.event('begin'); showPrompt(); }));
 $('btn-share').addEventListener('click', share);
 applyLanguage(); phase('intro');
