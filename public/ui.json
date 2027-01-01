@@ -27,7 +27,7 @@
   "pool": "Rarity measured among: {pool}",
   "language_label": "Language",
   "done": "You already finished this round.",
-  "queued": "Unknown answers go to human review.",
+  "queued": "We're still in beta. If a refused word should count, tell us and we'll review it.",
   "plankton": "Plankton",
   "schooler": "Schooler",
   "rare": "Rare",
@@ -53,7 +53,11 @@
   "help_fallback": "I can help with languages, rules, scoring and cultures. Pick one:",
   "help_short": "Help?",
   "crowded": "Too many new players from this connection. Try again later.",
-  "did_you_mean": "Did you mean"
+  "did_you_mean": "Did you mean",
+  "should_count": "This should count",
+  "claim_thanks": "Thanks! We'll review it.",
+  "refused_title": "Words we refused",
+  "claim_note": "What does it mean? Where do people say it?"
  },
  "es": {
   "tagline": "Di algo correcto en lo que nadie más piense.",
@@ -83,7 +87,7 @@
   "pool": "Rareza medida entre: {pool}",
   "language_label": "Idioma",
   "done": "Ya terminaste esta ronda.",
-  "queued": "Las respuestas desconocidas pasan a revisión humana.",
+  "queued": "Seguimos en fase beta. Si una palabra rechazada debería contar, avísanos y la revisaremos.",
   "plankton": "Plancton",
   "schooler": "Cardumen",
   "rare": "Rara",
@@ -109,7 +113,11 @@
   "help_fallback": "Puedo ayudarte con idiomas, reglas, puntos y culturas. Elige uno:",
   "help_short": "¿Ayuda?",
   "crowded": "Demasiados jugadores nuevos desde esta conexión. Inténtalo más tarde.",
-  "did_you_mean": "Quisiste decir"
+  "did_you_mean": "Quisiste decir",
+  "should_count": "Esto debería contar",
+  "claim_thanks": "¡Gracias! Lo revisaremos.",
+  "refused_title": "Palabras que rechazamos",
+  "claim_note": "¿Qué significa? ¿Dónde se dice?"
  },
  "fr": {
   "tagline": "Trouve une bonne réponse à laquelle personne d’autre ne pense.",
@@ -139,7 +147,7 @@
   "pool": "Rareté mesurée parmi : {pool}",
   "language_label": "Langue",
   "done": "Tu as déjà terminé cette partie.",
-  "queued": "Les réponses inconnues sont vérifiées par des humains.",
+  "queued": "Nous sommes encore en bêta. Si un mot refusé devrait compter, dites-le-nous et nous le vérifierons.",
   "plankton": "Plancton",
   "schooler": "Banc de poissons",
   "rare": "Rare",
@@ -165,7 +173,11 @@
   "help_fallback": "Je peux aider pour les langues, les règles, les points et les cultures. Choisis :",
   "help_short": "Aide ?",
   "crowded": "Trop de nouveaux joueurs sur cette connexion. Réessayez plus tard.",
-  "did_you_mean": "Vouliez-vous dire"
+  "did_you_mean": "Vouliez-vous dire",
+  "should_count": "Ça devrait compter",
+  "claim_thanks": "Merci ! Nous allons vérifier.",
+  "refused_title": "Mots refusés",
+  "claim_note": "Que veut dire ce mot ? Où le dit-on ?"
  },
  "de": {
   "tagline": "Nenne etwas Richtiges, an das sonst niemand denkt.",
@@ -195,7 +207,7 @@
   "pool": "Seltenheit gemessen unter: {pool}",
   "language_label": "Sprache",
   "done": "Du hast diese Runde schon beendet.",
-  "queued": "Unbekannte Antworten werden von Menschen geprüft.",
+  "queued": "Wir sind noch in der Beta. Wenn ein abgelehntes Wort zählen sollte, sag uns Bescheid und wir prüfen es.",
   "plankton": "Plankton",
   "schooler": "Schwarm",
   "rare": "Selten",
@@ -221,7 +233,11 @@
   "help_fallback": "Ich helfe bei Sprachen, Regeln, Punkten und Kulturen. Wähle etwas:",
   "help_short": "Hilfe?",
   "crowded": "Zu viele neue Spieler über diese Verbindung. Versuche es später noch einmal.",
-  "did_you_mean": "Meintest du"
+  "did_you_mean": "Meintest du",
+  "should_count": "Das sollte zählen",
+  "claim_thanks": "Danke! Wir prüfen es.",
+  "refused_title": "Abgelehnte Wörter",
+  "claim_note": "Was bedeutet es? Wo sagt man das?"
  },
  "pt": {
   "tagline": "Diga algo correto em que ninguém mais pense.",
@@ -251,7 +267,7 @@
   "pool": "Raridade medida entre: {pool}",
   "language_label": "Idioma",
   "done": "Você já terminou esta rodada.",
-  "queued": "Respostas desconhecidas passam por revisão humana.",
+  "queued": "Ainda estamos em beta. Se uma palavra recusada deveria contar, avise e vamos analisar.",
   "plankton": "Plâncton",
   "schooler": "Cardume",
   "rare": "Rara",
@@ -277,7 +293,11 @@
   "help_fallback": "Posso ajudar com idiomas, regras, pontos e culturas. Escolha:",
   "help_short": "Ajuda?",
   "crowded": "Muitos jogadores novos nesta conexão. Tente de novo mais tarde.",
-  "did_you_mean": "Você quis dizer"
+  "did_you_mean": "Você quis dizer",
+  "should_count": "Isto deveria contar",
+  "claim_thanks": "Obrigado! Vamos analisar.",
+  "refused_title": "Palavras que recusamos",
+  "claim_note": "O que significa? Onde se diz?"
  },
  "it": {
   "tagline": "Di’ qualcosa di giusto a cui nessun altro pensa.",
@@ -307,7 +327,7 @@
   "pool": "Rarità misurata tra: {pool}",
   "language_label": "Lingua",
   "done": "Hai già finito questa partita.",
-  "queued": "Le risposte sconosciute vengono controllate da persone.",
+  "queued": "Siamo ancora in beta. Se una parola rifiutata dovrebbe contare, diccelo e la controlleremo.",
   "plankton": "Plancton",
   "schooler": "Banco di pesci",
   "rare": "Rara",
@@ -333,7 +353,11 @@
   "help_fallback": "Posso aiutarti con lingue, regole, punti e culture. Scegli:",
   "help_short": "Aiuto?",
   "crowded": "Troppi nuovi giocatori da questa connessione. Riprova più tardi.",
-  "did_you_mean": "Intendevi"
+  "did_you_mean": "Intendevi",
+  "should_count": "Dovrebbe contare",
+  "claim_thanks": "Grazie! La controlleremo.",
+  "refused_title": "Parole rifiutate",
+  "claim_note": "Che cosa significa? Dove si dice?"
  },
  "ja": {
   "tagline": "正解だけど、誰も思いつかない答えを出そう。",
@@ -363,7 +387,7 @@
   "pool": "珍しさの対象：{pool}",
   "language_label": "言語",
   "done": "この回はすでに終了しています。",
-  "queued": "未登録の答えは人が確認します。",
+  "queued": "まだベータ版です。受け付けなかった言葉が正解だと思ったら、知らせてください。確認します。",
   "plankton": "プランクトン",
   "schooler": "魚の群れ",
   "rare": "レア",
@@ -389,7 +413,11 @@
   "help_fallback": "言語、ルール、得点、文化についてお手伝いできます。選んでください：",
   "help_short": "ヘルプ？",
   "crowded": "この接続からの新しいプレイヤーが多すぎます。しばらくしてからもう一度お試しください。",
-  "did_you_mean": "もしかして"
+  "did_you_mean": "もしかして",
+  "should_count": "これは正解のはず",
+  "claim_thanks": "ありがとうございます。確認します。",
+  "refused_title": "受け付けなかった言葉",
+  "claim_note": "どんな意味ですか?どこで使いますか?"
  },
  "ko": {
   "tagline": "맞지만 아무도 떠올리지 못할 답을 말해 보세요.",
@@ -419,7 +447,7 @@
   "pool": "희귀도 기준: {pool}",
   "language_label": "언어",
   "done": "이미 끝낸 라운드예요.",
-  "queued": "목록에 없는 답은 사람이 검토해요.",
+  "queued": "아직 베타 버전이에요. 거절된 단어가 맞다고 생각하면 알려 주세요. 검토할게요.",
   "plankton": "플랑크톤",
   "schooler": "물고기 떼",
   "rare": "희귀",
@@ -445,7 +473,11 @@
   "help_fallback": "언어, 규칙, 점수, 문화에 대해 도와드릴 수 있어요. 골라 주세요:",
   "help_short": "도움말?",
   "crowded": "이 연결에서 새로 들어온 플레이어가 너무 많습니다. 나중에 다시 시도해 주세요.",
-  "did_you_mean": "혹시 이 말인가요"
+  "did_you_mean": "혹시 이 말인가요",
+  "should_count": "이건 인정돼야 해요",
+  "claim_thanks": "고마워요! 검토할게요.",
+  "refused_title": "인정되지 않은 단어",
+  "claim_note": "무슨 뜻인가요? 어디에서 쓰나요?"
  },
  "zh-Hans": {
   "tagline": "说一个正确、但别人想不到的答案。",
@@ -475,7 +507,7 @@
   "pool": "稀有度统计范围：{pool}",
   "language_label": "语言",
   "done": "你已完成这一轮。",
-  "queued": "未收录的答案会由人工审核。",
+  "queued": "我们仍在测试阶段。如果你认为某个被拒绝的词应该算对，请告诉我们，我们会审核。",
   "plankton": "浮游生物",
   "schooler": "鱼群",
   "rare": "稀有",
@@ -501,7 +533,11 @@
   "help_fallback": "我可以帮你了解语言、规则、计分和文化。请选择：",
   "help_short": "帮助？",
   "crowded": "此网络的新玩家过多，请稍后再试。",
-  "did_you_mean": "你是不是想说"
+  "did_you_mean": "你是不是想说",
+  "should_count": "这个应该算对",
+  "claim_thanks": "谢谢！我们会审核。",
+  "refused_title": "未通过的词",
+  "claim_note": "它是什么意思？哪里的人这么说？"
  },
  "zh-Hant": {
   "tagline": "說一個正確、但別人想不到的答案。",
@@ -531,7 +567,7 @@
   "pool": "稀有度統計範圍：{pool}",
   "language_label": "語言",
   "done": "你已完成這一輪。",
-  "queued": "未收錄的答案會由人工審核。",
+  "queued": "我們仍在測試階段。如果你認為某個被拒絕的詞應該算對，請告訴我們，我們會審核。",
   "plankton": "浮游生物",
   "schooler": "魚群",
   "rare": "稀有",
@@ -557,7 +593,11 @@
   "help_fallback": "我可以幫你了解語言、規則、計分和文化。請選擇：",
   "help_short": "幫助？",
   "crowded": "此網路的新玩家過多，請稍後再試。",
-  "did_you_mean": "你是不是想說"
+  "did_you_mean": "你是不是想說",
+  "should_count": "這個應該算對",
+  "claim_thanks": "謝謝！我們會審核。",
+  "refused_title": "未通過的詞",
+  "claim_note": "它是什麼意思？哪裡的人這麼說？"
  },
  "ar": {
   "tagline": "قل إجابة صحيحة لا تخطر على بال غيرك.",
@@ -587,7 +627,7 @@
   "pool": "تُقاس الندرة بين: {pool}",
   "language_label": "اللغة",
   "done": "لقد أنهيت هذه الجولة.",
-  "queued": "الإجابات غير المعروفة يراجعها أشخاص.",
+  "queued": "ما زلنا في المرحلة التجريبية. إذا كانت كلمة مرفوضة تستحق الاحتساب، فأخبرنا وسنراجعها.",
   "plankton": "عوالق",
   "schooler": "سرب أسماك",
   "rare": "نادرة",
@@ -613,7 +653,11 @@
   "help_fallback": "يمكنني المساعدة في اللغات والقواعد والنقاط والثقافات. اختر:",
   "help_short": "مساعدة؟",
   "crowded": "عدد كبير جدًا من اللاعبين الجدد من هذا الاتصال. حاول مرة أخرى لاحقًا.",
-  "did_you_mean": "هل تقصد"
+  "did_you_mean": "هل تقصد",
+  "should_count": "يجب أن تُحتسب",
+  "claim_thanks": "شكرًا! سنراجعها.",
+  "refused_title": "كلمات رفضناها",
+  "claim_note": "ماذا تعني؟ وأين يقولها الناس؟"
  },
  "hi": {
   "tagline": "ऐसा सही जवाब दीजिए जो किसी और को न सूझे।",
@@ -643,7 +687,7 @@
   "pool": "दुर्लभता का आधार: {pool}",
   "language_label": "भाषा",
   "done": "आप यह राउंड पूरा कर चुके हैं।",
-  "queued": "अनजान जवाबों की जाँच लोग करते हैं।",
+  "queued": "हम अभी बीटा में हैं। अगर कोई अस्वीकृत शब्द सही माना जाना चाहिए, तो हमें बताएँ, हम जाँच करेंगे।",
   "plankton": "प्लवक",
   "schooler": "मछलियों का झुंड",
   "rare": "दुर्लभ",
@@ -669,7 +713,11 @@
   "help_fallback": "मैं भाषा, नियम, अंक और संस्कृति में मदद कर सकता हूँ। चुनें:",
   "help_short": "मदद?",
   "crowded": "इस कनेक्शन से बहुत ज़्यादा नए खिलाड़ी आ गए हैं। बाद में फिर कोशिश करें।",
-  "did_you_mean": "क्या आपका मतलब है"
+  "did_you_mean": "क्या आपका मतलब है",
+  "should_count": "यह सही माना जाना चाहिए",
+  "claim_thanks": "धन्यवाद! हम इसकी जाँच करेंगे।",
+  "refused_title": "अस्वीकृत शब्द",
+  "claim_note": "इसका मतलब क्या है? लोग इसे कहाँ बोलते हैं?"
  },
  "nl": {
   "tagline": "Noem iets goeds waar niemand anders aan denkt.",
@@ -699,7 +747,7 @@
   "pool": "Zeldzaamheid gemeten onder: {pool}",
   "language_label": "Taal",
   "done": "Je hebt deze ronde al afgerond.",
-  "queued": "Onbekende antwoorden worden door mensen beoordeeld.",
+  "queued": "We zijn nog in bèta. Zou een geweigerd woord moeten tellen? Laat het weten en we bekijken het.",
   "plankton": "Plankton",
   "schooler": "School vissen",
   "rare": "Zeldzaam",
@@ -725,7 +773,11 @@
   "help_fallback": "Ik kan helpen met talen, regels, punten en culturen. Kies:",
   "help_short": "Hulp?",
   "crowded": "Te veel nieuwe spelers via deze verbinding. Probeer het later opnieuw.",
-  "did_you_mean": "Bedoelde je"
+  "did_you_mean": "Bedoelde je",
+  "should_count": "Dit zou moeten tellen",
+  "claim_thanks": "Bedankt! We bekijken het.",
+  "refused_title": "Geweigerde woorden",
+  "claim_note": "Wat betekent het? Waar zeggen mensen het?"
  },
  "ru": {
   "tagline": "Назовите верный ответ, который больше никому не придёт в голову.",
@@ -755,7 +807,7 @@
   "pool": "Редкость измеряется среди: {pool}",
   "language_label": "Язык",
   "done": "Вы уже прошли этот раунд.",
-  "queued": "Неизвестные ответы проверяют люди.",
+  "queued": "Мы пока в бета-версии. Если отклонённое слово должно засчитываться, сообщите нам, и мы проверим.",
   "plankton": "Планктон",
   "schooler": "Косяк рыб",
   "rare": "Редкость",
@@ -781,7 +833,11 @@
   "help_fallback": "Я могу помочь с языками, правилами, очками и культурами. Выберите:",
   "help_short": "Помощь?",
   "crowded": "Слишком много новых игроков с этого подключения. Попробуйте позже.",
-  "did_you_mean": "Возможно, вы имели в виду"
+  "did_you_mean": "Возможно, вы имели в виду",
+  "should_count": "Это должно засчитываться",
+  "claim_thanks": "Спасибо! Мы проверим.",
+  "refused_title": "Отклонённые слова",
+  "claim_note": "Что это значит? Где так говорят?"
  },
  "tr": {
   "tagline": "Doğru ama kimsenin aklına gelmeyecek bir şey söyle.",
@@ -811,7 +867,7 @@
   "pool": "Nadirliğin ölçüldüğü grup: {pool}",
   "language_label": "Dil",
   "done": "Bu turu zaten bitirdin.",
-  "queued": "Bilinmeyen cevaplar insanlar tarafından incelenir.",
+  "queued": "Hâlâ beta aşamasındayız. Reddedilen bir kelime sayılmalıysa bize bildir, inceleyelim.",
   "plankton": "Plankton",
   "schooler": "Balık sürüsü",
   "rare": "Nadir",
@@ -837,6 +893,10 @@
   "help_fallback": "Diller, kurallar, puanlar ve kültürler konusunda yardımcı olabilirim. Seç:",
   "help_short": "Yardım?",
   "crowded": "Bu bağlantıdan çok fazla yeni oyuncu geldi. Daha sonra tekrar deneyin.",
-  "did_you_mean": "Bunu mu demek istedin"
+  "did_you_mean": "Bunu mu demek istedin",
+  "should_count": "Bu sayılmalı",
+  "claim_thanks": "Teşekkürler! İnceleyeceğiz.",
+  "refused_title": "Kabul edilmeyen kelimeler",
+  "claim_note": "Ne anlama geliyor? Nerede söyleniyor?"
  }
 }

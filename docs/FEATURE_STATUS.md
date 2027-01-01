@@ -7,3 +7,7 @@ multiple cultures per player, three competition modes, estimated rarity until 30
 the review page has no automated browser test.
 
 **Not started:** accounts and friends, multiplayer, archive, themed packs, streaks, contributor reputation, question editing, monitoring.
+
+## "This should count" (beta)
+
+A refused guess shows a button during the round and again on the results screen, where the player can add what it means. It goes to the review pool and never changes a score. Limit: 40 words per player per day. `node scripts/pool.js` lists the pool; a word is added only after other evidence that people use it is found.

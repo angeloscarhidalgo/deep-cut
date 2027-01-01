@@ -126,3 +126,9 @@ body:not([data-phase=intro], [data-phase=done]) .bubble { display: none; }
 @keyframes arrive { from { opacity: 0; transform: translateY(-40px) scale(.9); } }
 @media (max-width: 560px) { .hud { width: calc(100% - 76px); margin-inline: 10px auto; } [dir=rtl] .hud { margin-inline: 10px auto; } .pod { min-width: 70px; padding: 4px 8px; } .dots i { width: 9px; height: 12px; } .dots { gap: 2px; } .dock input, .pink { height: 50px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+
+.beta { margin-inline-start: .3em; font-size: .22em; letter-spacing: .12em; vertical-align: super; color: #17466f; text-shadow: none; }
+.claim { padding: 1px 10px; background: #0b1526; border: 1px solid var(--cyan); color: var(--cyan); } .claim:hover { background: #1b3050; } .claim:disabled { opacity: .5; }
+.refused { margin: 22px 0; padding-top: 14px; border-top: 1px solid #35507a; } .refused h3 { margin: 0; font-weight: 400; color: var(--cyan); } .refused ul { list-style: none; padding: 0; }
+.refused li { margin: 14px 0; } .refused strong { font-weight: 400; } .refused small { display: block; color: var(--muted); font-size: .8em; margin-bottom: 4px; }
+.refused form { display: flex; gap: 8px; margin-top: 4px; } .refused input { flex: 1; min-width: 0; padding: 4px 8px; background: #0b1526; border: 1px solid #35507a; color: inherit; } .thanks { margin: 0; color: #8fe3b0; }

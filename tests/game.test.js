@@ -232,3 +232,19 @@ test('everyday answers people really type are accepted', async () => {
     for (const w of words) assert.equal((await (await at(p, { ...EN, lang: p.slice(0, 2) })).say(w)).status, 'accepted', `${p}: ${w}`);
   for (const w of ['popsicle', 'carrot']) assert.notEqual((await (await at('en.fruit', EN)).say(w)).status, 'accepted', w);
 });
+
+test('"This should count" pools a refused guess with its note, once per player, without scoring it', async () => {
+  const a = await at('en.bone', { lang: 'en', mode: 'language', regions: [], primary: null }), b = await at('en.bone', { lang: 'en', mode: 'language', regions: [], primary: null });
+  const claim = (p, text, note, idx = 0) => game.claim(p.player, { session: p.id, idx, text, note });
+  const row = async w => (await db.query("SELECT q.status, q.players, count(r.claimed_at)::int claims, array_remove(array_agg(r.note), NULL) notes FROM review_queue q JOIN review_reporters r ON r.review_id=q.id WHERE q.prompt_id='en.bone' AND q.norm=$1 GROUP BY q.id", [w])).rows[0];
+  assert.equal((await a.say('wobblebone')).status, 'unknown'); assert.equal((await row('wobblebone')).claims, 0);
+  await claim(a, 'wobblebone'); await claim(a, 'wobblebone', ' said in Yonkers '); await claim(a, 'wobblebone');
+  assert.deepEqual(await row('wobblebone'), { status: 'pending', players: 1, claims: 1, notes: ['said in Yonkers'] });
+  await claim(b, 'wobblebone'); assert.deepEqual([(await row('wobblebone')).players, (await row('wobblebone')).claims], [2, 2]);
+  assert.equal((await game.reviews())[0].claims >= 1, true);
+  assert.equal((await a.say('wobblebone')).status, 'unknown');
+  await claim(a, 'femur'); assert.equal(await row('femur'), undefined);
+  await assert.rejects(claim(a, '   ')); await assert.rejects(claim(a, 'future', '', 3)); await assert.rejects(claim({ player: randomUUID(), id: a.id }, 'wobblebone'));
+  for (let i = 0; i < 39; i++) await claim(a, 'madeup ' + 'abcdefghij'[i % 10] + 'klmn'[i / 10 | 0]);
+  await assert.rejects(claim(a, 'one too many'), /tomorrow/); await claim(a, 'wobblebone', 'still editable');
+});

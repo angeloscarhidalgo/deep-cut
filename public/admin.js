@@ -19,7 +19,7 @@ async function refresh() {
         if (!$('list').children.length && waiting) await refresh(); else next?.querySelector('button').focus();
       } catch (e) { $('msg').textContent = e.message; } }; return b; };
     const row = el('div', null, 'actions'); row.append(act('Yes, we say this', 'new'), act('Same as the word typed below', 'alias', 'quiet'), act('No', 'reject', 'quiet'));
-    card.append(el('strong', i.raw), el('div', `${i.prompt.replace('{regions}', i.player_regions.join(', '))} · ${i.lang} · ${i.scope_key} · ${i.players ? i.players + ' player(s) typed this' : 'submitted by speakers on AsíHablamos'}`, 'common'), row, same, regions);
+    card.append(el('strong', i.raw), el('div', `${i.prompt.replace('{regions}', i.player_regions.join(', '))} · ${i.lang} · ${i.scope_key} · ${i.players ? i.players + ' player(s) typed this' : 'submitted by speakers on AsíHablamos'}${i.claims ? ` · ${i.claims} said it should count` : ''}`, 'common'), ...i.notes.map(n => el('div', `“${n}”`, 'common')), row, same, regions);
     return card;
   }));
 }

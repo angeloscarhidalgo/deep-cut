@@ -55,6 +55,9 @@ CREATE TABLE IF NOT EXISTS review_queue (
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
   decided_note text, decided_at timestamptz, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE (prompt_id, norm));
 CREATE TABLE IF NOT EXISTS review_reporters (review_id bigint REFERENCES review_queue, player_id uuid REFERENCES players, PRIMARY KEY (review_id, player_id));
+-- "This should count": the player stands by the refused guess, and may say what it means.
+ALTER TABLE review_reporters ADD COLUMN IF NOT EXISTS claimed_at timestamptz;
+ALTER TABLE review_reporters ADD COLUMN IF NOT EXISTS note text;
 CREATE TABLE IF NOT EXISTS rate_limits (key text, minute bigint, count int NOT NULL DEFAULT 1, PRIMARY KEY (key, minute));
 -- New players per connection per hour. The key is a salted hash, never the address, and is deleted after a day.
 CREATE TABLE IF NOT EXISTS new_players (key text, hour bigint, count int NOT NULL DEFAULT 1, PRIMARY KEY (key, hour));

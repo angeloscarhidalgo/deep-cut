@@ -17,7 +17,7 @@
     <div id="handle" class="handle" dir="ltr">made by @itsangelhidalgo</div>
     <div class="crt" aria-hidden="true"></div>
     <div class="corner"><button id="open-lang" class="square wide" data-label="language_label">🌐 <span id="lang-name"></span></button><button id="mute" class="square" aria-label="Sound" aria-pressed="false">♪</button><button id="open-setup" class="square" data-label="setup">⚙</button></div>
-    <header class="hero" id="hero"><h1>DEEP CUT</h1><p data-i18n="daily"></p></header>
+    <header class="hero" id="hero"><h1>DEEP CUT<sup class="beta" lang="en">BETA</sup></h1><p data-i18n="daily"></p></header>
     <div class="hud"><div class="pod"><span data-i18n="depth"></span><strong id="depth" dir="ltr">0m</strong></div><div id="dots" class="dots" aria-hidden="true"></div><div class="pod"><span data-i18n="score"></span><strong id="score">0</strong></div></div>
     <button id="mascot" class="mascot" tabindex="-1" aria-hidden="true"><img src="assets/krill.svg" alt=""></button>
     <section id="prompt-card" class="card" aria-live="polite" hidden><p class="eyebrow" id="progress" dir="ltr"></p><h2 id="prompt"></h2><p id="pool" class="hint"></p></section>
@@ -29,7 +29,7 @@
       <p class="credit"><span data-i18n="queued"></span><br><bdi lang="en" dir="ltr">Free and open source. Word lists: Wiktionary, CC BY-SA 4.0.</bdi></p></section>
     <div id="dock" class="dock" hidden><p id="notice" role="status"></p><form id="answer-form" autocomplete="off"><div class="timer" id="timer" role="timer"></div><input id="answer" type="text" maxlength="80" autocapitalize="none" spellcheck="false" enterkeyhint="send"><button class="pink" data-i18n="submit"></button></form><div class="bar"><i id="bar"></i></div></div>
     <button id="btn-next" class="big next" hidden></button>
-    <section id="results" class="results" tabindex="-1" hidden><h2 data-i18n="final"></h2><p class="total"><bdi id="total" dir="ltr"></bdi></p><p id="end-pool" class="hint"></p><div id="chart" class="chart" aria-hidden="true"></div><ol id="recap"></ol><div class="actions"><button id="btn-share" class="big" data-i18n="share"></button><button id="btn-again" class="quiet" data-i18n="practice"></button></div><p id="share-status" role="status"></p></section>
+    <section id="results" class="results" tabindex="-1" hidden><h2 data-i18n="final"></h2><p class="total"><bdi id="total" dir="ltr"></bdi></p><p id="end-pool" class="hint"></p><div id="chart" class="chart" aria-hidden="true"></div><ol id="recap"></ol><div id="refused" class="refused" hidden><h3 data-i18n="refused_title"></h3><p class="hint" data-i18n="queued"></p><ul id="refused-list"></ul></div><div class="actions"><button id="btn-share" class="big" data-i18n="share"></button><button id="btn-again" class="quiet" data-i18n="practice"></button></div><p id="share-status" role="status"></p></section>
     <p id="error" role="alert"></p>
   </main>
   <div id="switched" class="switched" role="status" hidden><span id="switched-to"></span><button id="undo-lang"></button></div>

@@ -6,7 +6,7 @@ import { ESTIMATES } from './db.js';
 import { COUNTRY_NAMES } from './short-names.js';
 import { makeScope, pickDaily, answerFits } from '../core/scope.js';
 
-export const ROUND_MS = 25000, GRACE_MS = 2000, PREVIEW_MS = 3000, ROUND_SIZE = 7;
+export const ROUND_MS = 25000, GRACE_MS = 2000, PREVIEW_MS = 3000, ROUND_SIZE = 7, MAX_CLAIMS = 40;
 export const NEW_PER_HOUR = 200, NEW_PER_DAY = 600; // per connection; loose because a campus can share one
 export class GameError extends Error { constructor(message, status = 400, code) { super(message); this.status = status; this.code = code; } }
 const rows = async (db, sql, args) => (await db.query(sql, args)).rows;
@@ -117,6 +117,32 @@ export function createGame(db, { now = () => Date.now() } = {}) {
     return cache.get('#' + lang).has(key);
   }
 
+  // Refused guesses wait for a person: each could be a real answer that is missing.
+  async function report(tx, s, promptId, raw, player) {
+    const norm = normalize(raw, s.lang);
+    if (!norm) return null;
+    const item = await one(tx, `INSERT INTO review_queue(prompt_id,norm,raw,scope_key,player_regions,players) VALUES ($1,$2,$3,$4,$5,0)
+      ON CONFLICT (prompt_id,norm) DO UPDATE SET norm=excluded.norm RETURNING id`, [promptId, norm, raw, s.scope_key, s.player_regions]);
+    const fresh = await one(tx, 'INSERT INTO review_reporters VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING review_id', [item.id, player]);
+    if (fresh) await tx.query('UPDATE review_queue SET players=players+1 WHERE id=$1', [item.id]);
+    return item.id;
+  }
+
+  /** "This should count": puts a refused guess from the player's own round in the pool. Calling again can add a note. It never changes a score. */
+  const claim = (player, { session, idx, text, note }) => db.transaction(async tx => {
+    const s = await lock(tx, player, session);
+    const raw = typeof text === 'string' ? text.trim().slice(0, 80) : '', promptId = Number.isInteger(idx) && idx >= 0 && idx <= s.idx ? s.prompt_ids[idx] : null;
+    if (!promptId || !normalize(raw, s.lang)) throw new GameError('Nothing to review.');
+    if ((await vocabulary(tx, promptId, s.lang)).some(f => f.key === normalize(raw, s.lang) && answerFits(f.answerRegions, { regions: s.scope_regions }))) return { status: 'claimed' }; // already accepted: nothing to review
+    const { n } = await one(tx, "SELECT count(*)::int AS n FROM review_reporters WHERE player_id=$1 AND claimed_at > now() - interval '1 day'", [player]);
+    const reviewId = await report(tx, s, promptId, raw, player);
+    const old = await one(tx, 'SELECT claimed_at FROM review_reporters WHERE review_id=$1 AND player_id=$2', [reviewId, player]);
+    if (!old.claimed_at && n >= MAX_CLAIMS) throw new GameError('That is a lot of words for one day. Come back tomorrow.', 429);
+    await tx.query('UPDATE review_reporters SET claimed_at=COALESCE(claimed_at, now()), note=COALESCE($3, note) WHERE review_id=$1 AND player_id=$2',
+      [reviewId, player, typeof note === 'string' && note.trim() ? note.trim().slice(0, 200) : null]);
+    return { status: 'claimed' };
+  });
+
   const answer = (player, id, idx, text, timeout = false) => db.transaction(async tx => {
     const s = await lock(tx, player, id);
     if (idx !== s.idx || !s.started_at) return { status: 'stale', state: await view(tx, s) };
@@ -139,16 +165,7 @@ export function createGame(db, { now = () => Date.now() } = {}) {
       if (hit?.kind === 'typo' && await knownElsewhere(tx, s.lang, normalize(raw, s.lang))) hit = null;
     }
     if (hit?.kind === 'part' && !open) hit = null;
-    // Refused guesses wait for a person: each could be a real answer that is missing.
-    const queue = async () => {
-      const norm = normalize(raw, s.lang);
-      if (norm) {
-        const item = await one(tx, `INSERT INTO review_queue(prompt_id,norm,raw,scope_key,player_regions,players) VALUES ($1,$2,$3,$4,$5,0)
-          ON CONFLICT (prompt_id,norm) DO UPDATE SET norm=excluded.norm RETURNING id`, [promptId, norm, raw, s.scope_key, s.player_regions]);
-        const fresh = await one(tx, 'INSERT INTO review_reporters VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING review_id', [item.id, player]);
-        if (fresh) await tx.query('UPDATE review_queue SET players=players+1 WHERE id=$1', [item.id]);
-      }
-    };
+    const queue = () => report(tx, s, promptId, raw, player);
     // A guess that needed fixing is shown first; the player sends it again to accept it.
     if (['typo', 'part'].includes(hit?.kind) && open) { if (hit.kind === 'part') await queue(); return { status: 'correction', text: hit.text }; }
     if (!hit && raw && open) {
@@ -166,8 +183,10 @@ export function createGame(db, { now = () => Date.now() } = {}) {
     return { status: hit ? 'accepted' : 'timeout', state: await view(tx, updated) };
   });
 
-  const reviews = () => rows(db, `SELECT q.id, q.raw, q.prompt_id, q.scope_key, q.player_regions, q.players, p.text AS prompt, p.lang, (count(*) OVER ())::int AS waiting
-    FROM review_queue q JOIN prompts p ON p.id=q.prompt_id WHERE q.status='pending' ORDER BY q.players DESC, q.id LIMIT 100`);
+  const reviews = () => rows(db, `SELECT q.id, q.raw, q.prompt_id, q.scope_key, q.player_regions, q.players, p.text AS prompt, p.lang, (count(*) OVER ())::int AS waiting,
+    (SELECT count(*)::int FROM review_reporters r WHERE r.review_id=q.id AND r.claimed_at IS NOT NULL) AS claims,
+    ARRAY(SELECT r.note FROM review_reporters r WHERE r.review_id=q.id AND r.note IS NOT NULL LIMIT 10) AS notes
+    FROM review_queue q JOIN prompts p ON p.id=q.prompt_id WHERE q.status='pending' ORDER BY claims DESC, q.players DESC, q.id LIMIT 100`);
 
   /** decision: reject | alias (of the existing answer worded sameAs) | new. native: the reviewer states they speak this variety natively. */
   const review = async args => { const r = await decide(args); cache.clear(); return r; };
@@ -204,5 +223,5 @@ export function createGame(db, { now = () => Date.now() } = {}) {
     if (r.count === 1) await db.query('DELETE FROM rate_limits WHERE minute<$1', [minute - 5]);
     return r.count <= max;
   }
-  return { start, next, answer, reviews, review, allow };
+  return { start, next, answer, claim, reviews, review, allow };
 }

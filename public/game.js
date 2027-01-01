@@ -203,7 +203,7 @@ function hud(total = state.total) {
     return d;
   }));
 }
-const begin = practice => { sound.init(); return run(async () => {
+const begin = practice => { sound.init(); refused = []; return run(async () => {
   state = await api('start', { lang, ...mine(), practice });
   if (state.finished) return finish();
   if (!state.prompt) state = await api('next', { session: state.session });
@@ -230,6 +230,31 @@ function showPrompt() {
   };
   tick(); ticker = setInterval(tick, 100);
 }
+// Refused guesses of this round. "This should count" sends one to the pool we review; it never changes the score.
+let refused = [];
+const sendClaim = (r, note) => api('claim', { session: r.session, idx: r.idx, text: r.text, note });
+function refuse(text, hinted = null) {
+  let r = refused.find(x => x.idx === state.idx && x.text === text);
+  if (!r) { r = { session: state.session, idx: state.idx, prompt: state.prompt, text, hinted, claimed: false }; refused.push(r); }
+  return r;
+}
+function claimButton(r, after) {
+  const b = el('button', t('should_count'), 'claim'); b.type = 'button';
+  b.onclick = async () => { b.disabled = true; try { await sendClaim(r); r.claimed = true; after(); } catch (e) { b.disabled = false; $('error').textContent = e.message; } };
+  return b;
+}
+function listRefused() {
+  $('refused').hidden = !refused.length;
+  $('refused-list').replaceChildren(...refused.map(r => {
+    const li = el('li'), word = el('strong', r.text); word.dir = 'auto'; li.append(word, el('small', r.prompt));
+    const thanks = () => {
+      const form = el('form'), note = el('input'), send = el('button', t('submit'), 'claim'); note.type = 'text'; note.maxLength = 200; note.dir = 'auto'; note.placeholder = t('claim_note'); note.setAttribute('aria-label', t('claim_note'));
+      form.append(note, send); form.onsubmit = async e => { e.preventDefault(); if (!note.value.trim()) return; send.disabled = true; try { await sendClaim(r, note.value); form.replaceWith(el('p', `“${note.value.trim()}”`, 'hint')); } catch (err) { send.disabled = false; $('error').textContent = err.message; } };
+      li.querySelector('.claim')?.remove(); li.append(el('p', `✓ ${t('claim_thanks')}`, 'thanks'), form);
+    };
+    if (r.claimed) thanks(); else li.append(claimButton(r, thanks)); return li;
+  }));
+}
 // "Did you mean → purple": the word is also put in the box, so pressing Enter or the word confirms it.
 function suggest(text, typed) {
   const word = el('button', text, 'suggestion'); word.type = 'button'; word.title = t('confirm'); word.onclick = () => { $('answer').value = text; submit(false); };
@@ -239,11 +264,18 @@ function suggest(text, typed) {
 const submit = timeout => run(async () => {
   const before = state.total, typed = $('answer').value; // the player may already be typing the next try when the reply arrives
   const r = await api('answer', { session: state.session, idx: state.idx, text: typed, timeout });
-  if (r.status === 'unknown') { sound.event('reject'); $('notice').textContent = t('wrong'); if ($('answer').value === typed) $('answer').select(); return; }
-  if (r.status === 'correction') { sound.event('tier'); suggest(r.text, typed); return; }
+  if (r.status === 'unknown') { sound.event('reject'); 
+    const r2 = refuse(typed.trim()), idx = state.idx;
+    $('notice').replaceChildren(t('wrong') + ' ', r2.claimed ? '✓' : claimButton(r2, () => { if (state.idx === idx && document.body.dataset.phase === 'answering') { $('notice').textContent = `✓ ${t('claim_thanks')}`; $('answer').focus(); } }));
+    if ($('answer').value === typed) $('answer').select(); return; }
+  if (r.status === 'correction') { sound.event('tier'); refuse(typed.trim(), r.text); suggest(r.text, typed); return; }
   clearInterval(ticker); document.body.classList.remove('hot');
+  // Sent at the bell and not on the list: the results screen still offers "This should count".
+  if (r.status === 'timeout' && typed.trim()) refuse(typed.trim());
   state = r.state; const result = state.results.at(-1);
   if (r.status === 'stale') { if (state.finished) return finish(); state = await api('next', { session: state.session }); return showPrompt(); }
+  // Taking the suggestion settles it: the misspelling needs no review.
+  refused = refused.filter(x => x.claimed || !x.hinted || x.hinted !== result.raw);
   sound.event('submit');
   if (result.tier) await plunge(result, before); else sound.event('miss');
   land(result, before);
@@ -295,6 +327,7 @@ function finish() {
     const li = el('li', r.prompt), s = el('strong', r.tier ? `${r.raw} · ${t(r.tier)} · ${num(r.score)}` : `✗ ${num(0)}`); s.style.color = r.tier ? TIERS[r.tier][1] : ''; li.append(el('br'), s);
     if (r.tier) li.append(el('small', evidence(r))); return li;
   }));
+  listRefused();
   $('results').scrollTop = 0; $('results').focus();
 }
 async function share() {

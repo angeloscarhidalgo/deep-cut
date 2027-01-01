@@ -46,6 +46,7 @@ export function createHandler(db, { adminToken = '', secureCookies = false, perM
       if (path === '/api/start') return send(200, await game.start(player, body, connection), cookie);
       if (path === '/api/next') return send(200, await game.next(player, body.session));
       if (path === '/api/answer') return send(200, await game.answer(player, body.session, body.idx, body.text, body.timeout));
+      if (path === '/api/claim') return send(200, await game.claim(player, body));
       return send(404, { error: 'Not found.' });
     } catch (e) {
       if (e instanceof GameError) return send(e.status, { error: e.message, code: e.code });
