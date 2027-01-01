@@ -1,7 +1,8 @@
 # Deep Cut
 
-A free daily trivia game where **the rarest correct answer wins**, playable in 15 languages and
-scored against the culture you choose. Inspired by Krillion by kp, with the creator's blessing.
+A free daily trivia game where **the rarest correct answer wins**, playable in 15 languages.
+Players can also pick cultures to play under: an answer that is rare within a chosen culture scores
+higher, and general prompts (name a dessert) work the same way. Inspired by Krillion by kp, with the creator's blessing.
 It replays Krillion's
 format with permission, under its own name and with its own questions. It is not affiliated with Krillion.
 
