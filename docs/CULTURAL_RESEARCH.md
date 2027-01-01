@@ -60,3 +60,15 @@ A harder test (1,085 less obvious answers, such as Jasper Johns or Hades II) was
 about 800 answers. `data/deeper-answers.json` lifts that cap for 28 topics using Wikidata (CC0): up to 5,000 more answers per question in
 English, 2,500 in Spanish and 300 in the other languages, most widely covered first. Mistakes were filtered by rule and by reading
 samples, not every entry, so some odd or wrong entries remain, mainly in sports, instruments and fruit varieties. Rarity uses 4 sampled page-view hours.
+
+## Slang and regional words (31 December 2026)
+
+- **Dictionary words** (`data/local-words.json`): slang, colloquial and place-labelled senses from Wiktionary, read through kaikki.org (CC BY-SA). A word labelled with a place belongs to that place. Slang with no place label is stored under `*` and fits every region of its language. Senses marked as slurs, offensive, vulgar, derogatory or sexual are left out by label and by definition text; a filter like this can miss some.
+- **Article words** (`data/street-words.json`, `articles`): only words that appear in the articles themselves. US: Stacker's two state-by-state lists (all fifty states), Blavity and Berlitz on New York. Canada: Narcity and the Queen's Journal on Toronto. Spanish: Berlitz and FluentU; those words are not tied to a country because we did not verify the country.
+- **Caribbean and African words** (`dictionaries`): candidate words kept only when found in the Wiktionary dictionaries of Haitian Creole, Jamaican Creole, Swahili, Lingala or Wolof.
+- **Player words** (`player`): brick, muddy, mud, slime, gang.
+- About 8,000 AI-drafted candidates were dropped because no source confirmed them.
+- US states are not separate regions: they all count as US.
+- **No words yet** for Equatorial Guinea, Algeria and Tunisia (French), Cape Verde, Sao Tome, East Timor, San Marino, Yemen, Fiji, Mauritius and Belarus beyond language-wide slang, where the language has any. Haiti, Senegal, Cameroon, Ivory Coast, Ghana and Kenya are thin.
+- Reddit and WordReference refuse automated reading, so neither was used.
+- None of this has been checked by native speakers.

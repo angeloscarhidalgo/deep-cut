@@ -50,6 +50,9 @@ body:not([data-phase=intro], [data-phase=done]) #open-setup { display: none; }
 .bar { height: 5px; margin-top: 8px; background: #1b3050; } .bar i { display: block; height: 100%; width: 100%; background: var(--cyan); }
 .hot .timer { color: #ff9dbb; } .hot .dock input { border-color: var(--pink); } .hot .bar i { background: var(--pink); }
 #notice { min-height: 1.4em; margin: 0 0 6px; text-align: center; color: #ffc36b; text-shadow: 0 1px 4px #000; }
+#notice em { color: #a9b4c4; font-style: italic; }
+#notice .suggestion { all: unset; cursor: pointer; color: #5cb3ff; font-weight: 700; text-shadow: inherit; }
+#notice .suggestion:hover, #notice .suggestion:focus-visible { text-decoration: underline; }
 .falling { position: absolute; z-index: 6; transform: translate(-50%, -50%); padding: 6px 14px; max-width: calc(100% - 60px); background: var(--panel); color: var(--tier); box-shadow: 0 0 0 3px var(--tier), 0 0 26px var(--tier); font-size: 1.2em; }
 .tier-line { position: absolute; left: 0; right: 0; margin: auto; width: min(820px, calc(100% - 90px)); border-top: 2px dashed #7d93b85c; z-index: 4; }
 .tier-line span { position: absolute; inset-inline-end: 0; top: -25px; font-size: 16px; color: var(--muted); }

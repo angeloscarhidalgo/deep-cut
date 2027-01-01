@@ -41,6 +41,19 @@ export function distance(a, b) {
   return row[b.length];
 }
 
+// Spelled as it sounds: brik is brick, slyme is slime.
+const soundKey = key => key.replace(/ph/g, 'f').replace(/ck|[cq]/g, 'k').replace(/y/g, 'i').replace(/z/g, 's').replace(/(.)\1/g, '$1');
+
+// "Guinea" where only Equatorial Guinea fits: offer the best-known answer that contains the whole word.
+function partOf(key, keyed, prefer) {
+  if (key.length < 5) return null;
+  const inside = keyed.filter(f => f.level >= 0 && f.level <= 3 && (f.key.startsWith(key + ' ') || f.key.endsWith(' ' + key)));
+  if (!inside.length) return null;
+  const top = Math.min(...inside.map(f => f.level));
+  const best = inside.filter(f => f.level === top).sort((a, b) => a.key.length - b.key.length);
+  return { ...prefer(best.filter(f => f.key.length === best[0].key.length)), kind: 'part' };
+}
+
 /**
  * forms: [{ answerId, text, regions: string[] }]. An empty regions list means language-wide.
  * scope: region codes in play; [] means the whole language.
@@ -64,9 +77,17 @@ export function matchAnswer(input, forms, { lang = 'en', scope = [], known = new
   if (new Set(joined.map(f => f.answerId)).size === 1) return { ...prefer(joined), kind: 'plural' };
   if (known.has(key)) return null;
 
-  const near = keyed.map(f => ({ ...f, d: distance(sKey, singular(f.key, lang)) }))
-    .filter(f => f.d <= (Math.min(f.key.length, key.length) >= 8 ? 2 : Math.min(f.key.length, key.length) >= 5 ? 1 : 0));
-  if (!near.length) return null;
+  // Suggestions only: the player always confirms them.
+  const slips = (a, b) => { const n = Math.min(a.length, b.length); return n >= 11 ? 3 : n >= 7 ? 2 : n >= 5 || (n === 4 && a[0] === b[0]) ? 1 : 0; };
+  const near = [], sound = key.length >= 4 && soundKey(key);
+  for (const f of keyed) {
+    if (sound && soundKey(f.key) === sound) { near.push({ ...f, d: 0 }); continue; }
+    const text = singular(f.key, lang), max = slips(text, sKey);
+    if (!max || Math.abs(text.length - sKey.length) > max) continue;
+    const d = distance(sKey, text);
+    if (d <= max) near.push({ ...f, d });
+  }
+  if (!near.length) return partOf(key, keyed, prefer);
   const min = Math.min(...near.map(f => f.d));
   let best = near.filter(f => f.d === min);
   // Equally close: a far better-known answer is the likelier meaning (the player still confirms it).

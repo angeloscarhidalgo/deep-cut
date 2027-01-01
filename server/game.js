@@ -112,7 +112,7 @@ export function createGame(db, { now = () => Date.now() } = {}) {
   }
   // Every wording in the language is a lot to read, and only a suspected typo needs it.
   async function knownElsewhere(q, lang, key) {
-    if (!cache.has('#' + lang)) cache.set('#' + lang, new Set((await rows(q, 'SELECT f.text FROM answer_forms f JOIN answers a ON a.id=f.answer_id JOIN prompts p ON p.id=a.prompt_id WHERE p.lang=$1', [lang])).map(w => normalize(w.text, lang))));
+    if (!cache.has('#' + lang)) cache.set('#' + lang, new Set((await rows(q, 'SELECT f.text, f.answer_id FROM answer_forms f JOIN answers a ON a.id=f.answer_id JOIN prompts p ON p.id=a.prompt_id WHERE p.lang=$1', [lang])).filter(w => ['plankton', 'schooler', 'rare'].includes(ESTIMATES.get(w.answer_id))).map(w => normalize(w.text, lang))));
     return cache.get('#' + lang).has(key);
   }
 
@@ -128,11 +128,12 @@ export function createGame(db, { now = () => Date.now() } = {}) {
     if (raw && elapsed <= ROUND_MS + GRACE_MS) {
       const forms = await vocabulary(tx, promptId, s.lang);
       hit = matchAnswer(raw, forms.filter(f => answerFits(f.answerRegions, scope)), { lang: s.lang, scope: s.scope_regions });
+      // A well-known word that is right elsewhere is not a misspelling: Austria must not become Australia.
       if (hit?.kind === 'typo' && await knownElsewhere(tx, s.lang, normalize(raw, s.lang))) hit = null;
     }
-    // A guess that needed fixing is shown first; the player sends it again to accept it.
-    if (hit?.kind === 'typo' && open) return { status: 'correction', text: hit.text };
-    if (!hit && raw && open) {
+    if (hit?.kind === 'part' && !open) hit = null;
+    // Refused guesses wait for a person: each could be a real answer that is missing.
+    const queue = async () => {
       const norm = normalize(raw, s.lang);
       if (norm) {
         const item = await one(tx, `INSERT INTO review_queue(prompt_id,norm,raw,scope_key,player_regions,players) VALUES ($1,$2,$3,$4,$5,0)
@@ -140,6 +141,11 @@ export function createGame(db, { now = () => Date.now() } = {}) {
         const fresh = await one(tx, 'INSERT INTO review_reporters VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING review_id', [item.id, player]);
         if (fresh) await tx.query('UPDATE review_queue SET players=players+1 WHERE id=$1', [item.id]);
       }
+    };
+    // A guess that needed fixing is shown first; the player sends it again to accept it.
+    if (['typo', 'part'].includes(hit?.kind) && open) { if (hit.kind === 'part') await queue(); return { status: 'correction', text: hit.text }; }
+    if (!hit && raw && open) {
+      await queue();
       return { status: 'unknown', remainingMs: ROUND_MS - elapsed };
     }
     if (!raw && open) throw new GameError('Type an answer first.');

@@ -71,18 +71,21 @@ export async function allPrompts() {
 
 // One question per language: "say a word people use in {regions}". A word used in several places is one answer.
 async function localWordPrompts() {
-  const words = JSON.parse(await read('../data/local-words.json'));
+  const words = JSON.parse(await read('../data/local-words.json')), street = JSON.parse(await read('../data/street-words.json'));
   return Object.entries(words).map(([lang, byRegion]) => {
     const answers = new Map();
     const add = (texts, region, source, confidence) => {
       const keys = texts.map(w => normalize(w, lang)), found = keys.map(k => answers.get(k)).find(Boolean) || { key: texts[0], regions: new Set(), forms: new Map() };
-      found.regions.add(region);
+      if (region === '*') found.everywhere = true; else found.regions.add(region);
       texts.forEach((text, i) => { if (!keys[i]) return; if (!answers.has(keys[i])) answers.set(keys[i], found); if (answers.get(keys[i]) === found && !found.forms.has(keys[i])) found.forms.set(keys[i], { text, source, origin: 'source', confidence }); });
     };
     for (const [region, list] of Object.entries(byRegion)) for (const w of list) if (normalize(w, lang)) add([w], region, 'wikt', 'medium');
+    for (const [from, source] of [['player', null], ['articles', { US: 'slangus', CA: 'slangca', '*': 'slanges' }], ['dictionaries', 'wikt']])
+      for (const [region, list] of Object.entries(street[from][lang] || {})) for (const w of list) if (normalize(w, lang)) add([w], region, source?.[region] || source, from === 'dictionaries' ? 'medium' : 'low');
     if (lang === 'es') for (const [w, aliases = []] of DOMINICAN_WORDS) add([w, ...aliases.map(a => a[0])], 'DO', 'wdsp', 'low');
-    return { lang, concept: 'local_word', text: LOCAL_TEXT[lang][0], wide: LOCAL_TEXT[lang][1], regions: Object.keys(byRegion),
-      answers: [...new Set(answers.values())].map(a => { const regions = [...a.regions]; return { key: a.key, regions, forms: [...a.forms.values()].map(f => ({ ...f, regions })) }; }) };
+    return { lang, concept: 'local_word', text: LOCAL_TEXT[lang][0], wide: LOCAL_TEXT[lang][1], regions: Object.keys(byRegion).filter(r => r !== '*'),
+      // '*' is slang the dictionary ties to no single place, so it fits every region of the language.
+      answers: [...new Set(answers.values())].map(a => { const regions = a.everywhere ? [] : [...a.regions]; return { key: a.key, regions, forms: [...a.forms.values()].map(f => ({ ...f, regions })) }; }) };
   });
 }
 

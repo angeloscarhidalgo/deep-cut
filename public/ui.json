@@ -52,7 +52,8 @@
   "help_language": "Change language",
   "help_fallback": "I can help with languages, rules, scoring and cultures. Pick one:",
   "help_short": "Help?",
-  "crowded": "Too many new players from this connection. Try again later."
+  "crowded": "Too many new players from this connection. Try again later.",
+  "did_you_mean": "Did you mean"
  },
  "es": {
   "tagline": "Di algo correcto en lo que nadie más piense.",
@@ -107,7 +108,8 @@
   "help_language": "Cambiar idioma",
   "help_fallback": "Puedo ayudarte con idiomas, reglas, puntos y culturas. Elige uno:",
   "help_short": "¿Ayuda?",
-  "crowded": "Demasiados jugadores nuevos desde esta conexión. Inténtalo más tarde."
+  "crowded": "Demasiados jugadores nuevos desde esta conexión. Inténtalo más tarde.",
+  "did_you_mean": "Quisiste decir"
  },
  "fr": {
   "tagline": "Trouve une bonne réponse à laquelle personne d’autre ne pense.",
@@ -162,7 +164,8 @@
   "help_language": "Changer de langue",
   "help_fallback": "Je peux aider pour les langues, les règles, les points et les cultures. Choisis :",
   "help_short": "Aide ?",
-  "crowded": "Trop de nouveaux joueurs sur cette connexion. Réessayez plus tard."
+  "crowded": "Trop de nouveaux joueurs sur cette connexion. Réessayez plus tard.",
+  "did_you_mean": "Vouliez-vous dire"
  },
  "de": {
   "tagline": "Nenne etwas Richtiges, an das sonst niemand denkt.",
@@ -217,7 +220,8 @@
   "help_language": "Sprache ändern",
   "help_fallback": "Ich helfe bei Sprachen, Regeln, Punkten und Kulturen. Wähle etwas:",
   "help_short": "Hilfe?",
-  "crowded": "Zu viele neue Spieler über diese Verbindung. Versuche es später noch einmal."
+  "crowded": "Zu viele neue Spieler über diese Verbindung. Versuche es später noch einmal.",
+  "did_you_mean": "Meintest du"
  },
  "pt": {
   "tagline": "Diga algo correto em que ninguém mais pense.",
@@ -272,7 +276,8 @@
   "help_language": "Mudar idioma",
   "help_fallback": "Posso ajudar com idiomas, regras, pontos e culturas. Escolha:",
   "help_short": "Ajuda?",
-  "crowded": "Muitos jogadores novos nesta conexão. Tente de novo mais tarde."
+  "crowded": "Muitos jogadores novos nesta conexão. Tente de novo mais tarde.",
+  "did_you_mean": "Você quis dizer"
  },
  "it": {
   "tagline": "Di’ qualcosa di giusto a cui nessun altro pensa.",
@@ -327,7 +332,8 @@
   "help_language": "Cambia lingua",
   "help_fallback": "Posso aiutarti con lingue, regole, punti e culture. Scegli:",
   "help_short": "Aiuto?",
-  "crowded": "Troppi nuovi giocatori da questa connessione. Riprova più tardi."
+  "crowded": "Troppi nuovi giocatori da questa connessione. Riprova più tardi.",
+  "did_you_mean": "Intendevi"
  },
  "ja": {
   "tagline": "正解だけど、誰も思いつかない答えを出そう。",
@@ -382,7 +388,8 @@
   "help_language": "言語を変える",
   "help_fallback": "言語、ルール、得点、文化についてお手伝いできます。選んでください：",
   "help_short": "ヘルプ？",
-  "crowded": "この接続からの新しいプレイヤーが多すぎます。しばらくしてからもう一度お試しください。"
+  "crowded": "この接続からの新しいプレイヤーが多すぎます。しばらくしてからもう一度お試しください。",
+  "did_you_mean": "もしかして"
  },
  "ko": {
   "tagline": "맞지만 아무도 떠올리지 못할 답을 말해 보세요.",
@@ -437,7 +444,8 @@
   "help_language": "언어 바꾸기",
   "help_fallback": "언어, 규칙, 점수, 문화에 대해 도와드릴 수 있어요. 골라 주세요:",
   "help_short": "도움말?",
-  "crowded": "이 연결에서 새로 들어온 플레이어가 너무 많습니다. 나중에 다시 시도해 주세요."
+  "crowded": "이 연결에서 새로 들어온 플레이어가 너무 많습니다. 나중에 다시 시도해 주세요.",
+  "did_you_mean": "혹시 이 말인가요"
  },
  "zh-Hans": {
   "tagline": "说一个正确、但别人想不到的答案。",
@@ -492,7 +500,8 @@
   "help_language": "更改语言",
   "help_fallback": "我可以帮你了解语言、规则、计分和文化。请选择：",
   "help_short": "帮助？",
-  "crowded": "此网络的新玩家过多，请稍后再试。"
+  "crowded": "此网络的新玩家过多，请稍后再试。",
+  "did_you_mean": "你是不是想说"
  },
  "zh-Hant": {
   "tagline": "說一個正確、但別人想不到的答案。",
@@ -547,7 +556,8 @@
   "help_language": "更改語言",
   "help_fallback": "我可以幫你了解語言、規則、計分和文化。請選擇：",
   "help_short": "幫助？",
-  "crowded": "此網路的新玩家過多，請稍後再試。"
+  "crowded": "此網路的新玩家過多，請稍後再試。",
+  "did_you_mean": "你是不是想說"
  },
  "ar": {
   "tagline": "قل إجابة صحيحة لا تخطر على بال غيرك.",
@@ -602,7 +612,8 @@
   "help_language": "تغيير اللغة",
   "help_fallback": "يمكنني المساعدة في اللغات والقواعد والنقاط والثقافات. اختر:",
   "help_short": "مساعدة؟",
-  "crowded": "عدد كبير جدًا من اللاعبين الجدد من هذا الاتصال. حاول مرة أخرى لاحقًا."
+  "crowded": "عدد كبير جدًا من اللاعبين الجدد من هذا الاتصال. حاول مرة أخرى لاحقًا.",
+  "did_you_mean": "هل تقصد"
  },
  "hi": {
   "tagline": "ऐसा सही जवाब दीजिए जो किसी और को न सूझे।",
@@ -657,7 +668,8 @@
   "help_language": "भाषा बदलें",
   "help_fallback": "मैं भाषा, नियम, अंक और संस्कृति में मदद कर सकता हूँ। चुनें:",
   "help_short": "मदद?",
-  "crowded": "इस कनेक्शन से बहुत ज़्यादा नए खिलाड़ी आ गए हैं। बाद में फिर कोशिश करें।"
+  "crowded": "इस कनेक्शन से बहुत ज़्यादा नए खिलाड़ी आ गए हैं। बाद में फिर कोशिश करें।",
+  "did_you_mean": "क्या आपका मतलब है"
  },
  "nl": {
   "tagline": "Noem iets goeds waar niemand anders aan denkt.",
@@ -712,7 +724,8 @@
   "help_language": "Taal wijzigen",
   "help_fallback": "Ik kan helpen met talen, regels, punten en culturen. Kies:",
   "help_short": "Hulp?",
-  "crowded": "Te veel nieuwe spelers via deze verbinding. Probeer het later opnieuw."
+  "crowded": "Te veel nieuwe spelers via deze verbinding. Probeer het later opnieuw.",
+  "did_you_mean": "Bedoelde je"
  },
  "ru": {
   "tagline": "Назовите верный ответ, который больше никому не придёт в голову.",
@@ -767,7 +780,8 @@
   "help_language": "Сменить язык",
   "help_fallback": "Я могу помочь с языками, правилами, очками и культурами. Выберите:",
   "help_short": "Помощь?",
-  "crowded": "Слишком много новых игроков с этого подключения. Попробуйте позже."
+  "crowded": "Слишком много новых игроков с этого подключения. Попробуйте позже.",
+  "did_you_mean": "Возможно, вы имели в виду"
  },
  "tr": {
   "tagline": "Doğru ama kimsenin aklına gelmeyecek bir şey söyle.",
@@ -822,6 +836,7 @@
   "help_language": "Dili değiştir",
   "help_fallback": "Diller, kurallar, puanlar ve kültürler konusunda yardımcı olabilirim. Seç:",
   "help_short": "Yardım?",
-  "crowded": "Bu bağlantıdan çok fazla yeni oyuncu geldi. Daha sonra tekrar deneyin."
+  "crowded": "Bu bağlantıdan çok fazla yeni oyuncu geldi. Daha sonra tekrar deneyin.",
+  "did_you_mean": "Bunu mu demek istedin"
  }
 }

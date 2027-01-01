@@ -229,11 +229,17 @@ function showPrompt() {
   };
   tick(); ticker = setInterval(tick, 100);
 }
+// "Did you mean → purple": the word is also put in the box, so pressing Enter or the word confirms it.
+function suggest(text) {
+  const word = el('button', text, 'suggestion'); word.type = 'button'; word.title = t('confirm'); word.onclick = () => { $('answer').value = text; submit(false); };
+  const lead = el('em', `${t('did_you_mean')} ${document.documentElement.dir === 'rtl' ? '←' : '→'} `);
+  $('notice').replaceChildren(lead, word); $('answer').value = text; $('answer').focus();
+}
 const submit = timeout => run(async () => {
   const before = state.total;
   const r = await api('answer', { session: state.session, idx: state.idx, text: $('answer').value, timeout });
   if (r.status === 'unknown') { sound.event('reject'); $('notice').textContent = t('wrong'); $('answer').select(); return; }
-  if (r.status === 'correction') { sound.event('tier'); $('notice').textContent = `“${$('answer').value}” → “${r.text}” · ${t('confirm')}`; $('answer').value = r.text; return; }
+  if (r.status === 'correction') { sound.event('tier'); suggest(r.text); return; }
   clearInterval(ticker); document.body.classList.remove('hot');
   state = r.state; const result = state.results.at(-1);
   if (r.status === 'stale') { if (state.finished) return finish(); state = await api('next', { session: state.session }); return showPrompt(); }
